@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolyForgeWorks — Native Extensions for Blender 4.2 – 5.3+</title>
+  <meta name="description" content="Lightweight, native procedural extensions for Blender 4.2 – 5.3+ (EEVEE Next & Cycles). Free open-source GPL-3.0 Lite editions + Pro upgrades for 3D artists." />
+  <meta property="og:title" content="PolyForgeWorks — Native Blender 4.2 – 5.3+ Extensions" />
+  <meta property="og:description" content="Interactive showcase of ToonForge v1.1, Verdant 3D Ivy & Vines, DecalForge, GoboCraft, and CineLook 5. Free GPL-3.0 Lite editions available." />
+  <meta property="og:image" content="https://polyforgeworks.github.io/assets/verdant_sakura.jpg" />
+  <style>
+    :root {
+      --bg: #080c12;
+      --surface: #0f1520;
+      --surface-2: #151e2d;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(148, 163, 184, 0.34);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #34f582;
+      --green-dim: rgba(52, 245, 130, 0.14);
+      --gold: #facc15;
+      --gold-dim: rgba(250, 204, 21, 0.14);
+      --cyan: #38bdf8;
+      --pink: #f472b6;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, rgba(56, 189, 248, 0.10), transparent 65%),
+                  radial-gradient(900px 500px at 85% 20%, rgba(52, 245, 130, 0.06), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Top Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 12, 18, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, var(--green), var(--cyan));
+      box-shadow: 0 0 14px rgba(52, 245, 130, 0.55);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-hi);
+      color: var(--text) !important;
+      font-weight: 600;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-cta:hover { transform: translateY(-1px); border-color: var(--green); }
+
+    /* Hero */
+    .hero {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 68px 24px 44px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--green-dim);
+      color: var(--green);
+      border: 1px solid rgba(52, 245, 130, 0.35);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.6vw, 3.55rem);
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      max-width: 860px;
+      margin: 0 auto 18px;
+    }
+    .hero h1 span {
+      background: linear-gradient(95deg, #ffffff 10%, #86efac 55%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 30px;
+    }
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .qbtn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      transition: all 0.16s ease;
+    }
+    .qbtn:hover {
+      border-color: var(--cyan);
+      background: var(--surface-2);
+      transform: translateY(-2px);
+    }
+
+    .metrics-bar {
+      max-width: 840px;
+      margin: 26px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(15, 21, 32, 0.78);
+      border: 1px solid var(--border);
+    }
+    .metric strong { display: block; font-size: 1.18rem; color: var(--text); }
+    .metric span { font-size: 0.8rem; color: var(--muted); }
+
+    /* Showcase Sections */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+
+    .flagship-card {
+      background: linear-gradient(180deg, rgba(19, 27, 41, 0.92), rgba(12, 17, 27, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.28fr 1fr;
+      gap: 30px;
+      align-items: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .flagship-card.reverse { grid-template-columns: 1fr 1.28fr; }
+    .flagship-card.reverse .media-col { order: 2; }
+    .flagship-card.reverse .info-col { order: 1; }
+
+    /* Interactive Before/After Drag Comparison Slider */
+    .compare-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #05080d;
+      border: 1px solid var(--border-hi);
+      user-select: none;
+      touch-action: pan-y;
+      cursor: ew-resize;
+    }
+    .compare-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      display: block;
+    }
+    .compare-after {
+      clip-path: inset(0 0 0 var(--pos, 50%));
+    }
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--pos, 50%);
+      width: 3px;
+      background: var(--gold);
+      transform: translateX(-50%);
+      pointer-events: none;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.7);
+    }
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: var(--pos, 50%);
+      transform: translate(-50%, -50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(10, 14, 22, 0.92);
+      border: 2.5px solid var(--gold);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: -1px;
+      pointer-events: none;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+    }
+    .compare-label {
+      position: absolute;
+      bottom: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      background: rgba(8, 12, 18, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .compare-label.left { left: 12px; color: #fca5a5; }
+    .compare-label.right { right: 12px; color: var(--green); }
+    .drag-hint {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(8, 12, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+
+    .style-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .stab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .stab:hover { color: var(--text); border-color: var(--border-hi); }
+    .stab.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+    }
+
+    /* Info Column */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tag {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .tag-ver { background: rgba(56, 189, 248, 0.15); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .tag-free { background: var(--green-dim); color: var(--green); border: 1px solid rgba(52, 245, 130, 0.35); }
+    .tag-new { background: rgba(244, 114, 182, 0.15); color: var(--pink); border: 1px solid rgba(244, 114, 182, 0.35); }
+
+    .info-col h2 {
+      font-size: 1.78rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .info-col .lead {
+      font-size: 0.96rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .feat-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .feat-list li {
+      font-size: 0.91rem;
+      color: #cbd5e1;
+      padding-left: 18px;
+      position: relative;
+    }
+    .feat-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-free { background: var(--green); color: #05160c; }
+    .btn-pro { background: var(--gold); color: #111318; }
+    .btn-ghost {
+      background: var(--surface-2);
+      color: #e2e8f0;
+      border: 1px solid var(--border-hi);
+      padding: 8px 13px;
+      font-size: 0.82rem;
+    }
+    .mirror-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .mirror-links a {
+      color: #cbd5e1;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .mirror-links a:hover { color: var(--green); }
+
+    /* Roadmap & Contact */
+    .roadmap-box {
+      background: linear-gradient(135deg, rgba(16, 24, 38, 0.95), rgba(11, 18, 28, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .progress-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      margin: 14px 0 8px;
+    }
+    .progress-fill {
+      width: 25%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 34px 24px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .foot-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .foot-links a:hover { color: var(--text); }
+
+    @media (max-width: 920px) {
+      .flagship-card, .flagship-card.reverse, .roadmap-box {
+        grid-template-columns: 1fr;
+      }
+      .flagship-card.reverse .media-col, .flagship-card.reverse .info-col { order: unset; }
+      .metrics-bar { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-dot"></span>
+        <span>PolyForgeWorks</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#verdant">Verdant</a>
+        <a href="#toonforge">ToonForge v1.1</a>
+        <a href="#decalforge">DecalForge</a>
+        <a href="#gobocraft">GoboCraft</a>
+        <a href="#cinelook">CineLook 5</a>
+        <a class="nav-cta" href="https://github.com/PolyForgeWorks" target="_blank" rel="noopener">GitHub (GPL-3.0)</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="pill">Native Extensions for Blender 4.2 – 5.3+ (EEVEE Next &amp; Cycles)</div>
+    <h1><span>Procedural Tools Built for Real Blender 5.3 Workflows</span></h1>
+    <p>
+      Zero gigabyte texture packs. Zero subscriptions. Every flagship ships with a genuinely usable
+      <strong>free open-source (GPL-3.0) Lite edition</strong> so you can test it on your own meshes first.
+    </p>
+
+    <div class="quick-nav">
+      <a class="qbtn" href="#verdant">Verdant (3D Ivy &amp; Vines)</a>
+      <a class="qbtn" href="#toonforge">ToonForge v1.1 (NPR Shading)</a>
+      <a class="qbtn" href="#decalforge">DecalForge (Curved Decals)</a>
+      <a class="qbtn" href="#gobocraft">GoboCraft (Light Gobos)</a>
+      <a class="qbtn" href="#cinelook">CineLook 5 (Film Grading)</a>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric"><strong>5 Flagships</strong><span>Lite + Pro Pairs Live</span></div>
+      <div class="metric"><strong>Blender 4.2 – 5.3+</strong><span>Updated for 5.3 GN API</span></div>
+      <div class="metric"><strong>100% Procedural</strong><span>Zero Heavy Texture Packs</span></div>
+      <div class="metric"><strong>GPL-3.0 Open</strong><span>Free Lite on GitHub</span></div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- 1. VERDANT -->
+    <article id="verdant" class="flagship-card">
+      <div class="media-col">
+        <div class="compare-wrap" data-compare>
+          <img class="compare-before" src="assets/verdant_before.jpg" alt="Bare sci-fi helmet mesh before Verdant" />
+          <img class="compare-after" src="assets/verdant_ivy.jpg" alt="Helmet covered with procedural 3D ivy using Verdant" />
+          <div class="compare-divider"></div>
+          <div class="compare-handle">&lt;&gt;</div>
+          <span class="compare-label left">BARE MESH</span>
+          <span class="compare-label right" data-after-label>ENGLISH IVY (FREE LITE)</span>
+          <span class="drag-hint">Drag slider</span>
+        </div>
+        <div class="style-tabs" data-tabs>
+          <button class="stab active" data-img="assets/verdant_ivy.jpg" data-label="ENGLISH IVY (FREE LITE)">English Ivy (Free)</button>
+          <button class="stab" data-img="assets/verdant_sakura.jpg" data-label="SAKURA VINE (PRO)">Sakura Vine (Pro)</button>
+          <button class="stab" data-img="assets/verdant_autumn.jpg" data-label="AUTUMN IVY (PRO)">Autumn Ivy (Pro)</button>
+          <button class="stab" data-img="assets/verdant_biolum.jpg" data-label="BIOLUMINESCENT (PRO)">Sci-Fi Biolum (Pro)</button>
+        </div>
+      </div>
+      <div class="info-col">
+        <div class="badge-row">
+          <span class="tag tag-new">NEW FLAGSHIP</span>
+          <span class="tag tag-ver">v1.0.0 • Blender 4.2–5.3+</span>
+          <span class="tag tag-free">Free Lite Available</span>
+        </div>
+        <h2>Verdant — 3D Ivy, Vines &amp; Moss</h2>
+        <p class="lead">
+          Native BVHTree surface-crawling vine solver &amp; Blender 5.3 Geometry Nodes foliage engine with sculpted 3D leaves, live 0–100% time-lapse growth, and 4D wind sway.
+        </p>
+        <ul class="feat-list">
+          <li><strong>Free Lite:</strong> Classic English Ivy + Velvet Forest Moss, Click-to-Plant, live Growth &amp; Wind.</li>
+          <li><strong>Pro (8 Species):</strong> Adds Blooming 5-Petal Sakura, Autumn Crimson, Hanging Jungle, Bioluminescent Alien Vines, Briars &amp; Spanish Moss.</li>
+          <li><strong>Studio Tools:</strong> Live Seasonal Shift slider, Custom Bezier Curve dressing, and 1-Click Freeze to UE5/Unity/Godot mesh.</li>
+        </ul>
+        <div class="cta-group">
+          <a class="btn btn-free" href="https://github.com/PolyForgeWorks/Verdant-Lite/releases" target="_blank" rel="noopener">Download Free Lite ($0)</a>
+          <a class="btn btn-pro" href="https://polyforgeworks.gumroad.com/l/verdant-pro/VERDANT25" target="_blank" rel="noopener">Verdant Pro — $14.25 (25% OFF)</a>
+        </div>
+        <div class="mirror-links">
+          Also on:
+          <a href="https://polyforgeworks.itch.io/verdant-lite" target="_blank" rel="noopener">itch.io Free</a> •
+          <a href="https://polyforgeworks.gumroad.com/l/verdant-lite" target="_blank" rel="noopener">Gumroad Free</a> •
+          <a href="https://github.com/PolyForgeWorks/Verdant-Lite" target="_blank" rel="noopener">GitHub Source</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. TOONFORGE v1.1 -->
+    <article id="toonforge" class="flagship-card reverse">
+      <div class="media-col">
+        <div class="compare-wrap" data-compare>
+          <img class="compare-before" src="assets/toon_before.jpg" alt="Standard PBR render before ToonForge" />
+          <img class="compare-after" src="assets/toon_anime.jpg" alt="Anime cel shaded render with ToonForge" />
+          <div class="compare-divider"></div>
+          <div class="compare-handle">&lt;&gt;</div>
+          <span class="compare-label left">RAW PBR</span>
+          <span class="compare-label right" data-after-label>CEL ANIME (FREE LITE)</span>
+          <span class="drag-hint">Drag slider</span>
+        </div>
+        <div class="style-tabs" data-tabs>
+          <button class="stab active" data-img="assets/toon_anime.jpg" data-label="CEL ANIME (FREE LITE)">Cel Anime (Free)</button>
+          <button class="stab" data-img="assets/toon_ghibli.jpg" data-label="GHIBLI PAINTERLY (FREE LITE)">Ghibli (Free)</button>
+          <button class="stab" data-img="assets/toon_spider.jpg" data-label="SPIDER-VERSE COMIC (PRO)">Spider-Verse (Pro)</button>
+          <button class="stab" data-img="assets/toon_manga.jpg" data-label="MANGA INK & HATCH (PRO)">Manga Ink (Pro)</button>
+        </div>
+      </div>
+      <div class="info-col">
+        <div class="badge-row">
+          <span class="tag tag-ver">UPDATED v1.1.0</span>
+          <span class="tag tag-free">100+ Free Downloads</span>
+        </div>
+        <h2>ToonForge — Anime &amp; NPR Engine</h2>
+        <p class="lead">
+          Non-destructive 3-band hue-shifted cel shading, shadow-free outlines, and VRoid-ready character tools that preserve your existing character textures.
+        </p>
+        <ul class="feat-list">
+          <li><strong>New in v1.1.0:</strong> 1-Click Fix Anime Face Shadows (automatic spherical Data Transfer normals) + VRoid-safe eyelash/brow auto-outline guard.</li>
+          <li><strong>Live Controls:</strong> N-panel Sun Angle &amp; Elevation dials, Sharp Anime vs. Soft Ghibli shadow toggle, and Sync Look to All Selected Materials.</li>
+          <li><strong>Pro (8 Master Styles):</strong> Spider-Verse Halftones, Manga 45° Hatching, Arcane Hand-Painted, Cyberpunk Neon, 90s Retro OVA &amp; Watercolor Gouache + GPv3 Line Art.</li>
+        </ul>
+        <div class="cta-group">
+          <a class="btn btn-free" href="https://github.com/PolyForgeWorks/ToonForge-Lite/releases" target="_blank" rel="noopener">Download Free Lite v1.1</a>
+          <a class="btn btn-pro" href="https://polyforgeworks.gumroad.com/l/toonforge-pro/LITE2PRO25" target="_blank" rel="noopener">ToonForge Pro — $14.25 (25% OFF)</a>
+        </div>
+        <div class="mirror-links">
+          Also on:
+          <a href="https://polyforgeworks.itch.io/toonforge-lite" target="_blank" rel="noopener">itch.io Free</a> •
+          <a href="https://polyforgeworks.gumroad.com/l/toonforge-lite" target="_blank" rel="noopener">Gumroad Free</a> •
+          <a href="https://github.com/PolyForgeWorks/ToonForge-Lite" target="_blank" rel="noopener">GitHub Source</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. DECALFORGE -->
+    <article id="decalforge" class="flagship-card">
+      <div class="media-col">
+        <div class="compare-wrap" data-compare>
+          <img class="compare-before" src="assets/decal_before.jpg" alt="Bare curved metal pod before DecalForge" />
+          <img class="compare-after" src="assets/decal_after.jpg" alt="Curved sci-fi decals snapped onto sphere with DecalForge" />
+          <div class="compare-divider"></div>
+          <div class="compare-handle">&lt;&gt;</div>
+          <span class="compare-label left">BARE CURVED MESH</span>
+          <span class="compare-label right">1-CLICK CURVED DECALS</span>
+          <span class="drag-hint">Drag slider</span>
+        </div>
+      </div>
+      <div class="info-col">
+        <div class="badge-row">
+          <span class="tag tag-ver">v1.0.0 • Hard-Surface</span>
+          <span class="tag tag-free">Free Lite Available</span>
+        </div>
+        <h2>DecalForge — Curved Procedural Decals</h2>
+        <p class="lead">
+          Snap infinite-resolution procedural bolts, vents, hatches, glowing LEDs, and battle damage directly onto curved geometry with zero floating corners or box shadows.
+        </p>
+        <ul class="feat-list">
+          <li><strong>Curved Normal Matching:</strong> Every stamp builds live Shrinkwrap + Data Transfer Custom Split Normals for seamless reflections.</li>
+          <li><strong>Free Lite:</strong> 6 infinite-resolution hard-surface decals + interactive Click-to-Stamp &amp; live PBR/depth sliders.</li>
+          <li><strong>Pro (18 Decals):</strong> Glowing Cyber LEDs, Optical Lenses, Hazard Stripes, Bullet Craters, Custom PNG Importer, X/Y/Z Mirror &amp; 1-Click UE5/Unity Freeze.</li>
+        </ul>
+        <div class="cta-group">
+          <a class="btn btn-free" href="https://github.com/PolyForgeWorks/DecalForge-Lite/releases" target="_blank" rel="noopener">Download Free Lite ($0)</a>
+          <a class="btn btn-pro" href="https://polyforgeworks.gumroad.com/l/decalforge-pro/DECAL25" target="_blank" rel="noopener">DecalForge Pro — $14.25 (25% OFF)</a>
+        </div>
+        <div class="mirror-links">
+          Also on:
+          <a href="https://polyforgeworks.itch.io/decalforge-lite" target="_blank" rel="noopener">itch.io Free</a> •
+          <a href="https://polyforgeworks.gumroad.com/l/decalforge-lite" target="_blank" rel="noopener">Gumroad Free</a> •
+          <a href="https://github.com/PolyForgeWorks/DecalForge-Lite" target="_blank" rel="noopener">GitHub Source</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- 4. GOBOCRAFT -->
+    <article id="gobocraft" class="flagship-card reverse">
+      <div class="media-col">
+        <div class="compare-wrap" data-compare>
+          <img class="compare-before" src="assets/gobo_before.jpg" alt="Flat lit sci-fi helmet before GoboCraft" />
+          <img class="compare-after" src="assets/gobo_after.jpg" alt="Dramatic golden Venetian blind gobo light beams with GoboCraft" />
+          <div class="compare-divider"></div>
+          <div class="compare-handle">&lt;&gt;</div>
+          <span class="compare-label left">FLAT LIGHTING</span>
+          <span class="compare-label right">NOIR VENETIAN BLINDS</span>
+          <span class="drag-hint">Drag slider</span>
+        </div>
+      </div>
+      <div class="info-col">
+        <div class="badge-row">
+          <span class="tag tag-ver">v1.0.0 • Lighting</span>
+          <span class="tag tag-free">EEVEE Next &amp; Cycles</span>
+        </div>
+        <h2>GoboCraft — Animated Light Gobos</h2>
+        <p class="lead">
+          Project infinite-resolution, animated procedural shadow patterns from any Blender spotlight — built specifically for parity across EEVEE Next and Cycles.
+        </p>
+        <ul class="feat-list">
+          <li><strong>Free Lite:</strong> Noir Venetian Blinds + Swaying Forest Leaves with built-in live wind animation &amp; real-time scale/softness controls.</li>
+          <li><strong>Zero Texture Packs:</strong> 100% mathematical shaders stay razor-sharp at 4K+ without bloated gigabyte video files.</li>
+          <li><strong>Pro (8 Animated Gobos):</strong> Pool Caustics, Rainy Night Glass, Loft Windows, Sci-Fi Grates, Palm Fronds + 1-Click Volumetric God-Rays Box.</li>
+        </ul>
+        <div class="cta-group">
+          <a class="btn btn-free" href="https://github.com/PolyForgeWorks/GoboCraft-Lite/releases" target="_blank" rel="noopener">Download Free Lite ($0)</a>
+          <a class="btn btn-pro" href="https://polyforgeworks.gumroad.com/l/gobocraft-pro/GOBO25" target="_blank" rel="noopener">GoboCraft Pro — $14.25 (25% OFF)</a>
+        </div>
+        <div class="mirror-links">
+          Also on:
+          <a href="https://polyforgeworks.itch.io/gobocraft-lite" target="_blank" rel="noopener">itch.io Free</a> •
+          <a href="https://polyforgeworks.gumroad.com/l/gobocraft-lite" target="_blank" rel="noopener">Gumroad Free</a> •
+          <a href="https://github.com/PolyForgeWorks/GoboCraft-Lite" target="_blank" rel="noopener">GitHub Source</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5. CINELOOK 5 -->
+    <article id="cinelook" class="flagship-card">
+      <div class="media-col">
+        <div class="compare-wrap" data-compare>
+          <img class="compare-before" src="assets/cine_before.jpg" alt="Raw ungraded Blender render before CineLook 5" />
+          <img class="compare-after" src="assets/cine_kodak.jpg" alt="Kodak 2383 real-time film grade with CineLook 5" />
+          <div class="compare-divider"></div>
+          <div class="compare-handle">&lt;&gt;</div>
+          <span class="compare-label left">RAW VIEWPORT</span>
+          <span class="compare-label right" data-after-label>KODAK 2383 (FREE LITE)</span>
+          <span class="drag-hint">Drag slider</span>
+        </div>
+        <div class="style-tabs" data-tabs>
+          <button class="stab active" data-img="assets/cine_kodak.jpg" data-label="KODAK 2383 (FREE LITE)">Kodak 2383 (Free)</button>
+          <button class="stab" data-img="assets/cine_anamorphic.jpg" data-label="ANAMORPHIC FLARE (FREE LITE)">Anamorphic (Free)</button>
+          <button class="stab" data-img="assets/cine_halation.jpg" data-label="35MM HALATION (PRO)">35mm Halation (Pro)</button>
+        </div>
+      </div>
+      <div class="info-col">
+        <div class="badge-row">
+          <span class="tag tag-ver">v1.0.0 • Viewport Compositor</span>
+          <span class="tag tag-free">Real-Time GPU</span>
+        </div>
+        <h2>CineLook 5 — Real-Time Film Grading</h2>
+        <p class="lead">
+          Turn Blender 5.3's GPU Viewport Compositor into a real-time cinema camera with Kodak 2383 color science, anamorphic lens streaks, halation, and organic film grain.
+        </p>
+        <ul class="feat-list">
+          <li><strong>Free Lite:</strong> Kodak 2383 Cinema + Anamorphic Sci-Fi Flares running live inside the 3D Viewport while you work.</li>
+          <li><strong>Pro (6 Cinema Looks):</strong> Adds 35mm Warm Halation, Neo-Noir High-Contrast, Cyberpunk Neon Bloom &amp; ArchViz Daylight Clean + live grain/vignette sliders.</li>
+          <li><strong>Zero External LUT Files:</strong> 100% native Blender Compositor node groups ready for EEVEE Next and Cycles.</li>
+        </ul>
+        <div class="cta-group">
+          <a class="btn btn-free" href="https://github.com/PolyForgeWorks/CineLook-5-Lite/releases" target="_blank" rel="noopener">Download Free Lite ($0)</a>
+          <a class="btn btn-pro" href="https://polyforgeworks.gumroad.com/l/rhbkbk/CINE25" target="_blank" rel="noopener">CineLook 5 Pro — $14.25 (25% OFF)</a>
+        </div>
+        <div class="mirror-links">
+          Also on:
+          <a href="https://polyforgeworks.itch.io/cinelook-lite" target="_blank" rel="noopener">itch.io Free</a> •
+          <a href="https://polyforgeworks.gumroad.com/l/cinelook-lite" target="_blank" rel="noopener">Gumroad Free</a> •
+          <a href="https://github.com/PolyForgeWorks/CineLook-5-Lite" target="_blank" rel="noopener">GitHub Source</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Studio Roadmap & Contact -->
+    <section class="roadmap-box">
+      <div>
+        <div class="badge-row">
+          <span class="tag tag-free">STUDIO ROADMAP</span>
+          <span class="tag tag-ver">5 / 20 Flagship Suites Live</span>
+        </div>
+        <h2 style="font-size:1.55rem; margin-bottom:8px;">Building a Focused 20-Suite Native Blender Toolkit</h2>
+        <p style="color:var(--muted); font-size:0.94rem;">
+          Every suite is developed as a paired Free Open-Source Lite + Pro extension, tested natively on Blender 5.3, and continuously updated based on artist feedback.
+        </p>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div style="font-size:0.82rem; color:var(--muted);">
+          Live: ToonForge v1.1 • Verdant • DecalForge • GoboCraft • CineLook 5
+        </div>
+      </div>
+      <div style="background: rgba(8,12,18,0.65); border: 1px solid var(--border); border-radius: 16px; padding: 22px;">
+        <h3 style="font-size:1.05rem; margin-bottom:8px;">Support, Feedback &amp; Custom Pipeline Work</h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
+          Hit a Blender 5.x bug, want to suggest a v1.2 feature, or need a custom studio Blender Python extension?
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <a class="btn btn-free" href="mailto:codesummer369@gmail.com">codesummer369@gmail.com</a>
+          <a class="btn btn-ghost" href="https://www.youtube.com/@PolyForgeWorks" target="_blank" rel="noopener">YouTube Tutorials</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-inner">
+      <div>&copy; 2026–2027 PolyForgeWorks. Free Lite extensions licensed under GPL-3.0-or-later.</div>
+      <div class="foot-links">
+        <a href="https://github.com/PolyForgeWorks" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.youtube.com/@PolyForgeWorks" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://polyforgeworks.gumroad.com" target="_blank" rel="noopener">Gumroad</a>
+        <a href="https://polyforgeworks.itch.io" target="_blank" rel="noopener">itch.io</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Interactive mouse + touch Before/After comparison sliders
+    document.querySelectorAll('[data-compare]').forEach((wrap) => {
+      let dragging = false;
+      const setPos = (clientX) => {
+        const rect = wrap.getBoundingClientRect();
+        const pct = Math.max(4, Math.min(96, ((clientX - rect.left) / rect.width) * 100));
+        wrap.style.setProperty('--pos', pct.toFixed(2) + '%');
+      };
+      wrap.style.setProperty('--pos', '48%');
+
+      wrap.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        wrap.setPointerCapture(e.pointerId);
+        setPos(e.clientX);
+      });
+      wrap.addEventListener('pointermove', (e) => {
+        if (dragging) setPos(e.clientX);
+      });
+      wrap.addEventListener('pointerup', () => { dragging = false; });
+      wrap.addEventListener('pointercancel', () => { dragging = false; });
+    });
+
+    // Per-card live style switcher pills
+    document.querySelectorAll('[data-tabs]').forEach((bar) => {
+      const card = bar.closest('.media-col');
+      const afterImg = card.querySelector('.compare-after');
+      const afterLabel = card.querySelector('[data-after-label]');
+      bar.querySelectorAll('.stab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          bar.querySelectorAll('.stab').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          afterImg.src = btn.dataset.img;
+          if (afterLabel && btn.dataset.label) afterLabel.textContent = btn.dataset.label;
+        });
+      });
+    });
+  </script>
+</body>
+</html>
