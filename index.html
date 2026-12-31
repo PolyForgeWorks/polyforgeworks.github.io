@@ -6,8 +6,8 @@
   <title>PolyForgeWorks — Native Extensions for Blender 4.2 – 5.3+</title>
   <meta name="description" content="Lightweight, native procedural extensions for Blender 4.2 – 5.3+ (EEVEE Next & Cycles). Free open-source GPL-3.0 Lite editions + Pro upgrades for 3D artists." />
   <meta property="og:title" content="PolyForgeWorks — Native Blender 4.2 – 5.3+ Extensions" />
-  <meta property="og:description" content="Interactive showcase of ToonForge v1.1, Verdant 3D Ivy & Vines, DecalForge, GoboCraft, and CineLook 5. Free GPL-3.0 Lite editions available." />
-  <meta property="og:image" content="https://polyforgeworks.github.io/assets/verdant_sakura.jpg" />
+  <meta property="og:description" content="Interactive showcase of Patina Weathering, Verdant 3D Ivy & Vines, ToonForge v1.1, DecalForge, GoboCraft, and CineLook 5. Free GPL-3.0 Lite editions available." />
+  <meta property="og:image" content="https://polyforgeworks.github.io/assets/patina_after_rust.jpg" />
   <style>
     :root {
       --bg: #080c12;
@@ -415,7 +415,7 @@
       margin: 14px 0 8px;
     }
     .progress-fill {
-      width: 25%;
+      width: 30%;
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--green), var(--cyan));
@@ -457,6 +457,7 @@
         <span>PolyForgeWorks</span>
       </a>
       <nav class="nav-links">
+        <a href="#patina">Patina</a>
         <a href="#verdant">Verdant</a>
         <a href="#toonforge">ToonForge v1.1</a>
         <a href="#decalforge">DecalForge</a>
@@ -476,6 +477,7 @@
     </p>
 
     <div class="quick-nav">
+      <a class="qbtn" href="#patina">Patina (Edge Wear &amp; Rust)</a>
       <a class="qbtn" href="#verdant">Verdant (3D Ivy &amp; Vines)</a>
       <a class="qbtn" href="#toonforge">ToonForge v1.1 (NPR Shading)</a>
       <a class="qbtn" href="#decalforge">DecalForge (Curved Decals)</a>
@@ -484,7 +486,7 @@
     </div>
 
     <div class="metrics-bar">
-      <div class="metric"><strong>5 Flagships</strong><span>Lite + Pro Pairs Live</span></div>
+      <div class="metric"><strong>6 Flagships</strong><span>Lite + Pro Pairs Live</span></div>
       <div class="metric"><strong>Blender 4.2 – 5.3+</strong><span>Updated for 5.3 GN API</span></div>
       <div class="metric"><strong>100% Procedural</strong><span>Zero Heavy Texture Packs</span></div>
       <div class="metric"><strong>GPL-3.0 Open</strong><span>Free Lite on GitHub</span></div>
@@ -492,8 +494,55 @@
   </section>
 
   <main class="container">
-    <!-- 1. VERDANT -->
-    <article id="verdant" class="flagship-card">
+    <!-- 1. PATINA -->
+    <article id="patina" class="flagship-card">
+      <div class="media-col">
+        <div class="compare-wrap" data-compare>
+          <img class="compare-before" src="assets/patina_before.jpg" alt="Clean factory-new painted helmet before Patina" />
+          <img class="compare-after" src="assets/patina_after_rust.jpg" alt="Helmet weathered with Patina procedural rust and edge wear" />
+          <div class="compare-divider"></div>
+          <div class="compare-handle">&lt;&gt;</div>
+          <span class="compare-label left">FACTORY NEW</span>
+          <span class="compare-label right" data-after-label>HEAVY RUST (FREE LITE)</span>
+          <span class="drag-hint">Drag slider</span>
+        </div>
+        <div class="style-tabs" data-tabs>
+          <button class="stab active" data-img="assets/patina_after_rust.jpg" data-label="HEAVY RUST (FREE LITE)">Heavy Rust (Free)</button>
+          <button class="stab" data-img="assets/patina_after_steel.jpg" data-label="BATTLE-WORN STEEL (FREE LITE)">Battle-Worn Steel (Free)</button>
+          <button class="stab" data-img="assets/patina_after_frost.jpg" data-label="ARCTIC FROST & SNOW (PRO)">Arctic Frost (Pro)</button>
+          <button class="stab" data-img="assets/patina_after_bronze.jpg" data-label="AGED BRONZE VERDIGRIS (PRO)">Bronze Verdigris (Pro)</button>
+        </div>
+      </div>
+      <div class="info-col">
+        <div class="badge-row">
+          <span class="tag tag-new">NEW FLAGSHIP</span>
+          <span class="tag tag-ver">v1.0.0 • EEVEE Next &amp; Cycles</span>
+          <span class="tag tag-free">Free Lite Available</span>
+        </div>
+        <h2>Patina — Procedural Weathering &amp; PBR Baker</h2>
+        <p class="lead">
+          1-click Substance-style edge wear, corroded rust, frost, and oxidized bronze powered by a fast UV-seam-safe BMesh curvature baker — 100% identical in EEVEE Next and Cycles.
+        </p>
+        <ul class="feat-list">
+          <li><strong>Free Lite:</strong> UV-seam-free curvature baker + non-destructive Principled BSDF splice (preserves all existing textures) + Battle-Worn Steel &amp; Heavy Rust presets.</li>
+          <li><strong>Pro (8 AgX Presets):</strong> Adds Arctic Frost &amp; Snow, Aged Bronze Verdigris, Workshop Grime, Sun-Bleached Desert, Scorched Ash &amp; Damp Mossy Relic + full custom colors.</li>
+          <li><strong>Studio Tools:</strong> Live Viewport Mask Inspector (Edge / Cavity / Top) + 1-Click 1K/2K/4K PBR Map Baker (metallic-safe + glTF UV support) for UE5, Unity &amp; Godot.</li>
+        </ul>
+        <div class="cta-group">
+          <a class="btn btn-free" href="https://github.com/PolyForgeWorks/Patina-Lite/releases" target="_blank" rel="noopener">Download Free Lite ($0)</a>
+          <a class="btn btn-pro" href="https://polyforgeworks.gumroad.com/l/patina-pro/PATINA25" target="_blank" rel="noopener">Patina Pro — $14.25 (25% OFF)</a>
+        </div>
+        <div class="mirror-links">
+          Also on:
+          <a href="https://polyforgeworks.itch.io/patina-lite" target="_blank" rel="noopener">itch.io Free</a> •
+          <a href="https://polyforgeworks.gumroad.com/l/patina-lite" target="_blank" rel="noopener">Gumroad Free</a> •
+          <a href="https://github.com/PolyForgeWorks/Patina-Lite" target="_blank" rel="noopener">GitHub Source</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. VERDANT -->
+    <article id="verdant" class="flagship-card reverse">
       <div class="media-col">
         <div class="compare-wrap" data-compare>
           <img class="compare-before" src="assets/verdant_before.jpg" alt="Bare sci-fi helmet mesh before Verdant" />
@@ -539,8 +588,8 @@
       </div>
     </article>
 
-    <!-- 2. TOONFORGE v1.1 -->
-    <article id="toonforge" class="flagship-card reverse">
+    <!-- 3. TOONFORGE v1.1 -->
+    <article id="toonforge" class="flagship-card">
       <div class="media-col">
         <div class="compare-wrap" data-compare>
           <img class="compare-before" src="assets/toon_before.jpg" alt="Standard PBR render before ToonForge" />
@@ -585,8 +634,8 @@
       </div>
     </article>
 
-    <!-- 3. DECALFORGE -->
-    <article id="decalforge" class="flagship-card">
+    <!-- 4. DECALFORGE -->
+    <article id="decalforge" class="flagship-card reverse">
       <div class="media-col">
         <div class="compare-wrap" data-compare>
           <img class="compare-before" src="assets/decal_before.jpg" alt="Bare curved metal pod before DecalForge" />
@@ -625,8 +674,8 @@
       </div>
     </article>
 
-    <!-- 4. GOBOCRAFT -->
-    <article id="gobocraft" class="flagship-card reverse">
+    <!-- 5. GOBOCRAFT -->
+    <article id="gobocraft" class="flagship-card">
       <div class="media-col">
         <div class="compare-wrap" data-compare>
           <img class="compare-before" src="assets/gobo_before.jpg" alt="Flat lit sci-fi helmet before GoboCraft" />
@@ -665,8 +714,8 @@
       </div>
     </article>
 
-    <!-- 5. CINELOOK 5 -->
-    <article id="cinelook" class="flagship-card">
+    <!-- 6. CINELOOK 5 -->
+    <article id="cinelook" class="flagship-card reverse">
       <div class="media-col">
         <div class="compare-wrap" data-compare>
           <img class="compare-before" src="assets/cine_before.jpg" alt="Raw ungraded Blender render before CineLook 5" />
@@ -715,7 +764,7 @@
       <div>
         <div class="badge-row">
           <span class="tag tag-free">STUDIO ROADMAP</span>
-          <span class="tag tag-ver">5 / 20 Flagship Suites Live</span>
+          <span class="tag tag-ver">6 / 20 Flagship Suites Live</span>
         </div>
         <h2 style="font-size:1.55rem; margin-bottom:8px;">Building a Focused 20-Suite Native Blender Toolkit</h2>
         <p style="color:var(--muted); font-size:0.94rem;">
@@ -723,7 +772,7 @@
         </p>
         <div class="progress-track"><div class="progress-fill"></div></div>
         <div style="font-size:0.82rem; color:var(--muted);">
-          Live: ToonForge v1.1 • Verdant • DecalForge • GoboCraft • CineLook 5
+          Live: Patina • Verdant • ToonForge v1.1 • DecalForge • GoboCraft • CineLook 5
         </div>
       </div>
       <div style="background: rgba(8,12,18,0.65); border: 1px solid var(--border); border-radius: 16px; padding: 22px;">
