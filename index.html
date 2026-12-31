@@ -421,6 +421,75 @@
       background: linear-gradient(90deg, var(--green), var(--cyan));
     }
 
+    /* AAA Studio Gallery & Free Dev Tools */
+    .section-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 14px; margin-bottom: 18px;
+    }
+    .section-head h2 { font-size: 1.65rem; font-weight: 850; letter-spacing: -0.02em; }
+    .section-head p { color: var(--muted); font-size: 0.94rem; max-width: 660px; }
+
+    .gallery-box {
+      background: linear-gradient(180deg, rgba(16, 23, 36, 0.94), rgba(10, 14, 22, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .gal-item {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-hi);
+      background: #05080d;
+      aspect-ratio: 16 / 9;
+      cursor: zoom-in;
+    }
+    .gal-item img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.35s ease;
+    }
+    .gal-item:hover img { transform: scale(1.03); }
+    .gal-cap {
+      position: absolute; left: 12px; bottom: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 8px 13px; border-radius: 10px;
+      background: rgba(8, 12, 18, 0.80); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.8rem; font-weight: 700; color: #e2e8f0;
+    }
+    .gal-cap span.sub { font-weight: 500; color: var(--muted); font-size: 0.74rem; }
+
+    .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .tool-card {
+      background: linear-gradient(145deg, rgba(19, 28, 43, 0.94), rgba(11, 16, 26, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .tool-card:hover { transform: translateY(-2px); border-color: var(--cyan); }
+    .tool-card h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; }
+    .tool-card p { font-size: 0.9rem; color: var(--muted); }
+
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(4, 7, 12, 0.92); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center;
+      padding: 24px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw; max-height: 88vh; border-radius: 14px;
+      border: 1px solid var(--border-hi); box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+    }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 34px 24px;
@@ -440,7 +509,7 @@
     .foot-links a:hover { color: var(--text); }
 
     @media (max-width: 920px) {
-      .flagship-card, .flagship-card.reverse, .roadmap-box {
+      .flagship-card, .flagship-card.reverse, .roadmap-box, .gallery-grid, .tools-grid {
         grid-template-columns: 1fr;
       }
       .flagship-card.reverse .media-col, .flagship-card.reverse .info-col { order: unset; }
@@ -460,10 +529,8 @@
         <a href="#patina">Patina</a>
         <a href="#verdant">Verdant</a>
         <a href="#toonforge">ToonForge v1.1</a>
-        <a href="#decalforge">DecalForge</a>
-        <a href="#gobocraft">GoboCraft</a>
-        <a href="#cinelook">CineLook 5</a>
-        <a href="blender-5-3-checker/">5.3 API Checker</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#devtools">Free Dev Tools</a>
         <a class="nav-cta" href="https://github.com/PolyForgeWorks" target="_blank" rel="noopener">GitHub (GPL-3.0)</a>
       </nav>
     </div>
@@ -484,7 +551,9 @@
       <a class="qbtn" href="#decalforge">DecalForge (Curved Decals)</a>
       <a class="qbtn" href="#gobocraft">GoboCraft (Light Gobos)</a>
       <a class="qbtn" href="#cinelook">CineLook 5 (Film Grading)</a>
-      <a class="qbtn" href="blender-5-3-checker/" style="border-color: rgba(56,189,248,0.45); color:#7dd3fc;">Free 5.3 API Migration Checker &rarr;</a>
+      <a class="qbtn" href="#gallery" style="border-color: rgba(250,204,21,0.45); color:#fde68a;">Blender 5.3 Art Gallery</a>
+      <a class="qbtn" href="blender-5-3-checker/" style="border-color: rgba(56,189,248,0.45); color:#7dd3fc;">5.3 API Checker &rarr;</a>
+      <a class="qbtn" href="manifest-builder/" style="border-color: rgba(52,245,130,0.45); color:#86efac;">Manifest &amp; ZIP Validator &rarr;</a>
     </div>
 
     <div class="metrics-bar">
@@ -761,6 +830,74 @@
       </div>
     </article>
 
+    <!-- Studio Gallery: Overgrown Sci-Fi Relic (4 Flagships Combined in Blender 5.3 EEVEE Next) -->
+    <section id="gallery" class="gallery-box">
+      <div class="section-head">
+        <div>
+          <div class="badge-row">
+            <span class="tag tag-ver">100% BLENDER 5.3 EEVEE NEXT</span>
+            <span class="tag tag-free">ZERO EXTERNAL COMPOSITING</span>
+          </div>
+          <h2>Built in Blender 5.3 — Studio Showcase Gallery</h2>
+          <p>
+            One cohesive real-time scene combining <strong>Patina</strong> (oxidized bronze &amp; verdigris),
+            <strong>Verdant</strong> (BVHTree 3D ivy &amp; bioluminescent vines), <strong>GoboCraft</strong> (dappled forest sunlight),
+            and <strong>CineLook 5</strong> (Kodak 2383 &amp; Anamorphic Viewport Compositor). Click any render to zoom.
+          </p>
+        </div>
+      </div>
+      <div class="gallery-grid">
+        <div class="gal-item" onclick="openLightbox('assets/relic_hero_sun.jpg')">
+          <img src="assets/relic_hero_sun.jpg" alt="Overgrown Sci-Fi Relic bathed in dappled forest sunlight in Blender 5.3 EEVEE Next" loading="lazy" />
+          <div class="gal-cap"><span>Overgrown Sci-Fi Relic — Hero Dappled Sun</span><span class="sub">Patina + Verdant + GoboCraft + CineLook 5</span></div>
+        </div>
+        <div class="gal-item" onclick="openLightbox('assets/relic_macro.jpg')">
+          <img src="assets/relic_macro.jpg" alt="78mm macro closeup of weathered bronze bevels and 3D sculpted ivy" loading="lazy" />
+          <div class="gal-cap"><span>78mm Macro Detail — Bronze Bevels &amp; 3D Ivy</span><span class="sub">EEVEE Next Shallow DoF</span></div>
+        </div>
+        <div class="gal-item" onclick="openLightbox('assets/relic_twilight.jpg')">
+          <img src="assets/relic_twilight.jpg" alt="Twilight bioluminescent alien vines with anamorphic sci-fi lens flare" loading="lazy" />
+          <div class="gal-cap"><span>Twilight Bioluminescence — Alternate Mood</span><span class="sub">Sci-Fi Biolum + Anamorphic Flare</span></div>
+        </div>
+        <div class="gal-item" onclick="openLightbox('assets/relic_breakdown.jpg')">
+          <img src="assets/relic_breakdown.jpg" alt="4-pass progressive Blender 5.3 EEVEE Next breakdown" loading="lazy" />
+          <div class="gal-cap"><span>4-Pass Progressive Craft Breakdown</span><span class="sub">Base &rarr; Weathering &rarr; Vines &rarr; Grade</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free Open Local Developer Tools -->
+    <section id="devtools">
+      <div class="section-head">
+        <div>
+          <div class="badge-row">
+            <span class="tag tag-free">FREE DEVELOPER UTILITIES</span>
+            <span class="tag tag-ver">100% LOCAL IN BROWSER • ZERO UPLOADS</span>
+          </div>
+          <h2>Free Tools for Blender 4.2 – 5.3+ Extension Developers</h2>
+          <p>Built from our own real-world Blender 5.3 testing — completely free, zero logins, runs offline in your browser.</p>
+        </div>
+      </div>
+      <div class="tools-grid">
+        <a class="tool-card" href="blender-5-3-checker/">
+          <div>
+            <div class="badge-row"><span class="tag tag-ver">17 VERIFIED 5.3 RULES</span></div>
+            <h3>Blender 4.2 &rarr; 5.3+ Python API Migration Checker</h3>
+            <p>Paste any add-on script or drop a <code>.py</code> file to catch silent 5.0–5.3 breaks (Geometry Nodes <code>ResampleCurve.mode</code>, <code>mod.properties.inputs</code>, EEVEE Next, Compositor &amp; Slotted Actions) with copyable cross-version fixes.</p>
+          </div>
+          <span class="btn btn-free" style="align-self:flex-start;">Open API Checker &rarr;</span>
+        </a>
+        <a class="tool-card" href="manifest-builder/">
+          <div>
+            <div class="badge-row"><span class="tag tag-free">EXTENSIONS SPEC 1.0</span></div>
+            <h3>Extension Manifest Builder &amp; .ZIP Package Validator</h3>
+            <p>Auto-convert legacy <code>bl_info</code> dicts into valid <code>blender_manifest.toml</code> files, or drop any Blender Extension <code>.zip</code> to audit folder nesting, <code>__pycache__</code> junk, and schema rules offline.</p>
+          </div>
+          <span class="btn btn-pro" style="align-self:flex-start;">Open Manifest &amp; ZIP Validator &rarr;</span>
+        </a>
+      </div>
+    </section>
+
     <!-- Studio Roadmap & Contact -->
     <section class="roadmap-box">
       <div>
@@ -802,7 +939,21 @@
     </div>
   </footer>
 
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Zoomed Blender 5.3 Showcase Render" />
+  </div>
+
   <script>
+    function openLightbox(src) {
+      const lb = document.getElementById('lightbox');
+      document.getElementById('lightboxImg').src = src;
+      lb.classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
     // Interactive mouse + touch Before/After comparison sliders
     document.querySelectorAll('[data-compare]').forEach((wrap) => {
       let dragging = false;
