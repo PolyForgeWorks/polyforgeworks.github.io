@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blender 4.2 → 5.3+ Python API Migration Checker &amp; Cheat Sheet — PolyForgeWorks</title>
+  <meta name="description" content="Free local-in-browser Python script scanner &amp; cheat sheet for migrating Blender 3.6–4.5 add-ons to Blender 5.0–5.3+. Detects Geometry Nodes, EEVEE Next, Compositor, Slotted Actions &amp; GPv3 breaking API changes with copyable cross-version fixes." />
+  <meta property="og:title" content="Blender 4.2 → 5.3+ Python API Migration Checker (Free Tool)" />
+  <meta property="og:description" content="Paste any Blender Python script locally in your browser to detect 5.0–5.3 breaking API changes and copy cross-version 4.2–5.3+ fixes." />
+  <style>
+    :root {
+      --bg: #080c12;
+      --surface: #0f1520;
+      --surface-2: #151e2d;
+      --code-bg: #0a0f18;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(148, 163, 184, 0.34);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #34f582;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --red: #fb7185;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1100px 550px at 50% -10%, rgba(56, 189, 248, 0.10), transparent 65%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    code, pre, textarea {
+      font-family: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 12, 18, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1180px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
+    .brand-dot {
+      width: 11px; height: 11px; border-radius: 3px;
+      background: linear-gradient(135deg, var(--green), var(--cyan));
+    }
+    .nav-links { display: flex; gap: 18px; align-items: center; font-size: 0.9rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-pill {
+      padding: 7px 14px; border-radius: 999px; background: var(--surface-2);
+      border: 1px solid var(--border-hi); color: var(--text) !important; font-weight: 600;
+    }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    .hero { text-align: center; margin-bottom: 34px; }
+    .trust-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: rgba(52, 245, 130, 0.12); color: var(--green);
+      border: 1px solid rgba(52, 245, 130, 0.35); margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(1.85rem, 4vw, 2.9rem); font-weight: 850; letter-spacing: -0.03em; line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .hero h1 span {
+      background: linear-gradient(95deg, #fff 10%, #38bdf8 60%, #34f582 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { max-width: 720px; margin: 0 auto; color: var(--muted); font-size: 1rem; }
+
+    /* Scanner Layout */
+    .scanner-grid {
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 22px; align-items: start;
+      margin-bottom: 48px;
+    }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .panel-head {
+      padding: 14px 18px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .panel-head h2 { font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-sm {
+      padding: 6px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+      background: rgba(15, 21, 32, 0.9); color: #cbd5e1; border: 1px solid var(--border-hi);
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .btn-sm:hover { border-color: var(--cyan); color: #fff; }
+    .btn-primary {
+      background: var(--cyan); color: #05121d; border-color: transparent; font-weight: 700;
+    }
+    .btn-primary:hover { filter: brightness(1.08); color: #05121d; }
+
+    .editor-wrap { position: relative; }
+    textarea#codeInput {
+      width: 100%; min-height: 430px; padding: 16px 18px; resize: vertical;
+      background: var(--code-bg); color: #e2e8f0; border: none; outline: none;
+      font-size: 0.85rem; line-height: 1.55; tab-size: 4; display: block;
+    }
+    .drop-hint {
+      padding: 10px 18px; font-size: 0.78rem; color: var(--muted);
+      background: rgba(10, 15, 24, 0.95); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .drop-active { outline: 2px dashed var(--cyan); outline-offset: -4px; }
+
+    /* Results Panel */
+    .summary-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      background: rgba(10, 15, 24, 0.6);
+    }
+    .stat-box {
+      padding: 10px 12px; border-radius: 10px; background: var(--surface-2);
+      border: 1px solid var(--border); text-align: center;
+    }
+    .stat-box strong { display: block; font-size: 1.35rem; line-height: 1.1; }
+    .stat-box span { font-size: 0.74rem; color: var(--muted); }
+    .c-red { color: var(--red); }
+    .c-amber { color: var(--amber); }
+    .c-green { color: var(--green); }
+
+    .findings {
+      max-height: 425px; overflow-y: auto; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .empty-state {
+      text-align: center; padding: 48px 20px; color: var(--muted); font-size: 0.92rem;
+    }
+    .finding-card {
+      background: rgba(10, 15, 24, 0.85); border: 1px solid var(--border);
+      border-left: 3px solid var(--red); border-radius: 12px; padding: 13px 14px;
+    }
+    .finding-card.warn { border-left-color: var(--amber); }
+    .finding-card.info { border-left-color: var(--cyan); }
+    .f-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+    .f-title { font-weight: 700; font-size: 0.9rem; color: #f8fafc; }
+    .sev-badge {
+      padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .sev-break { background: rgba(251, 113, 133, 0.16); color: var(--red); border: 1px solid rgba(251, 113, 133, 0.35); }
+    .sev-warn { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .sev-info { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .f-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+    .f-line {
+      background: #06090f; padding: 6px 10px; border-radius: 7px; font-size: 0.78rem;
+      color: #fda4af; overflow-x: auto; margin-bottom: 8px; border: 1px solid rgba(251,113,133,0.2);
+    }
+    .f-fix-wrap { position: relative; }
+    .f-fix {
+      background: #071018; padding: 9px 10px; border-radius: 8px; font-size: 0.78rem;
+      color: #86efac; overflow-x: auto; border: 1px solid rgba(52, 245, 130, 0.22);
+      white-space: pre;
+    }
+    .copy-btn {
+      position: absolute; top: 6px; right: 6px; padding: 3px 8px; border-radius: 6px;
+      font-size: 0.7rem; font-weight: 600; background: var(--surface-2); color: #e2e8f0;
+      border: 1px solid var(--border-hi); cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--green); color: var(--green); }
+
+    /* Cheat Sheet Reference Section */
+    .ref-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; margin-bottom: 18px;
+    }
+    .ref-header h2 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ftab {
+      padding: 6px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .ftab.active, .ftab:hover { color: #e0f2fe; border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+
+    .ref-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    }
+    .ref-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .ref-card h3 { font-size: 0.96rem; font-weight: 750; color: #f8fafc; }
+    .ref-card p { font-size: 0.84rem; color: var(--muted); }
+    .ref-code-old {
+      background: #12090d; border: 1px solid rgba(251, 113, 133, 0.25);
+      padding: 8px 10px; border-radius: 8px; font-size: 0.78rem; color: #fda4af; overflow-x: auto; white-space: pre;
+    }
+    .ref-code-new {
+      background: #071210; border: 1px solid rgba(52, 245, 130, 0.25);
+      padding: 8px 10px; border-radius: 8px; font-size: 0.78rem; color: #86efac; overflow-x: auto; white-space: pre;
+    }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 30px 24px; color: var(--muted); font-size: 0.86rem;
+    }
+    .foot-inner {
+      max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .foot-inner a { color: #cbd5e1; text-decoration: underline; text-underline-offset: 3px; }
+    .foot-inner a:hover { color: var(--green); }
+
+    @media (max-width: 940px) {
+      .scanner-grid, .ref-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-dot"></span>
+        <span>PolyForgeWorks</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#scanner">Live Scanner</a>
+        <a href="#cheatsheet">API Cheat Sheet</a>
+        <a href="../index.html">Blender 5.3 Extensions</a>
+        <a class="nav-pill" href="https://github.com/PolyForgeWorks" target="_blank" rel="noopener">GitHub (GPL-3.0)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="trust-pill">100% Client-Side in Browser &bull; Zero Uploads &bull; Tested Against Blender 5.3.0</div>
+      <h1><span>Blender 4.2 &rarr; 5.3+ Python API Migration Checker</span></h1>
+      <p>
+        Paste an add-on script or drop a <code>.py</code> file below to instantly catch silent Blender 5.0–5.3 breaking changes
+        (Geometry Nodes sockets, EEVEE Next engine IDs, Compositor trees, Slotted Actions, GPv3 &amp; Principled BSDF sockets)
+        with copyable cross-version fixes.
+      </p>
+    </section>
+
+    <section id="scanner" class="scanner-grid">
+      <!-- Left: Code Input -->
+      <div class="panel" id="dropZone">
+        <div class="panel-head">
+          <h2>Python Script Input</h2>
+          <div class="toolbar">
+            <button class="btn-sm" onclick="loadSample('gn53')">Sample: GN 5.3</button>
+            <button class="btn-sm" onclick="loadSample('eevee50')">Sample: EEVEE &amp; Comp</button>
+            <button class="btn-sm" onclick="loadSample('legacy')">Sample: Legacy 3.6/4.0</button>
+            <label class="btn-sm" style="cursor:pointer;">
+              Open .py <input type="file" accept=".py,.txt" id="filePicker" style="display:none;" />
+            </label>
+            <button class="btn-sm" onclick="clearCode()">Clear</button>
+          </div>
+        </div>
+        <div class="editor-wrap">
+          <textarea id="codeInput" spellcheck="false" placeholder="# Paste your Blender Python script here, drop a .py file, or click a Sample button above..."></textarea>
+        </div>
+        <div class="drop-hint">
+          <span>Tip: Drag &amp; drop any <code>.py</code> file here. Analysis runs instantly offline in your browser.</span>
+          <button class="btn-sm btn-primary" onclick="runScan()">Scan Script</button>
+        </div>
+      </div>
+
+      <!-- Right: Live Report -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Migration Audit Report</h2>
+          <button class="btn-sm" id="copyReportBtn" onclick="copyMarkdownReport()">Copy Markdown Summary</button>
+        </div>
+        <div class="summary-strip">
+          <div class="stat-box"><strong id="cntBreak" class="c-red">0</strong><span>Breaking (4.2–5.3)</span></div>
+          <div class="stat-box"><strong id="cntWarn" class="c-amber">0</strong><span>Deprecations / Gotchas</span></div>
+          <div class="stat-box"><strong id="cntLines" class="c-green">0</strong><span>Lines Scanned</span></div>
+        </div>
+        <div class="findings" id="findingsList">
+          <div class="empty-state">
+            Paste a Blender script or click a <strong>Sample</strong> button on the left to inspect Blender 4.2 &rarr; 5.3+ API compatibility.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Searchable Cheat Sheet -->
+    <section id="cheatsheet">
+      <div class="ref-header">
+        <h2>Verified Blender 4.2 &rarr; 5.3+ Breaking API Cheat Sheet</h2>
+        <div class="filter-row" id="filterTabs">
+          <button class="ftab active" data-cat="all">All Rules (<span id="ruleTotal">0</span>)</button>
+          <button class="ftab" data-cat="geonodes">Geometry Nodes</button>
+          <button class="ftab" data-cat="eevee">EEVEE &amp; Shaders</button>
+          <button class="ftab" data-cat="compositor">Compositor</button>
+          <button class="ftab" data-cat="anim">Animation &amp; GPv3</button>
+          <button class="ftab" data-cat="mesh">Mesh &amp; Perf</button>
+        </div>
+      </div>
+      <div class="ref-grid" id="refGrid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-inner">
+      <div>Maintained by <strong>PolyForgeWorks</strong> &bull; Verified locally on Blender 5.3.0. Spot another 5.3 API break? Email <a href="mailto:codesummer369@gmail.com">codesummer369@gmail.com</a>.</div>
+      <div><a href="../index.html">Explore Free GPL-3.0 Blender 5.3 Extensions &rarr;</a></div>
+    </div>
+  </footer>
+
+  <script>
+    const RULES = [
+      {
+        id: "gn-resample-mode",
+        cat: "geonodes",
+        sev: "break",
+        badge: "BREAKING 5.3",
+        title: "GeometryNodeResampleCurve.mode removed (moved to Menu socket)",
+        regex: /(\.mode\s*=\s*["'](COUNT|LENGTH|EVALUATED)["'])|(GeometryNodeResampleCurve[\s\S]{0,160}\.mode\b)/,
+        lineRegex: /\.mode\s*=\s*["'](COUNT|LENGTH|EVALUATED)["']/,
+        desc: "In Blender 5.3, GeometryNodeResampleCurve dropped the Python `.mode` attribute and replaced it with a Menu input socket (`Mode`) using capitalized labels (`\"Length\"`, `\"Count\"`, `\"Evaluated\"`).",
+        oldCode: 'resample = nodes.new("GeometryNodeResampleCurve")\nresample.mode = "LENGTH"',
+        fixCode: 'resample = nodes.new("GeometryNodeResampleCurve")\nif hasattr(resample, "mode"):\n    resample.mode = "LENGTH"  # Blender 4.2 - 5.x\nelif "Mode" in resample.inputs:\n    resample.inputs["Mode"].default_value = "Length"  # Blender 5.3+'
+      },
+      {
+        id: "gn-mod-idprop",
+        cat: "geonodes",
+        sev: "break",
+        badge: "BREAKING 5.x",
+        title: "NodesModifier[socket_id] IDProperty access removed in 5.x",
+        regex: /\b\w+\s*\[\s*(["']Socket_\d+["']|sid|socket_id|ident|identifier)\s*\]\s*=/,
+        lineRegex: /\b\w+\s*\[\s*(["']Socket_\d+["']|sid|socket_id|ident|identifier)\s*\]\s*=/,
+        desc: "In Blender 5.x, Geometry Nodes modifier inputs moved off custom IDProperties (`mod[\"Socket_2\"] = val`) onto `mod.properties.inputs[sid][\"value\"]`.",
+        oldCode: 'mod["Socket_2"] = 0.5',
+        fixCode: 'def set_gn_input(mod, sid, val):\n    if hasattr(mod, "properties") and hasattr(mod.properties, "inputs"):\n        grp = mod.properties.inputs.get(sid)\n        if grp is not None:\n            grp["value"] = val\n            return\n    mod[sid] = val  # Blender 4.x fallback'
+      },
+      {
+        id: "gn-legacy-inputs-new",
+        cat: "geonodes",
+        sev: "break",
+        badge: "BREAKING 4.0+",
+        title: "node_group.inputs.new() / outputs.new() removed",
+        regex: /\.(inputs|outputs)\.new\s*\(/,
+        lineRegex: /\.(inputs|outputs)\.new\s*\(/,
+        desc: "Node group sockets moved to `tree.interface.new_socket(...)` in Blender 4.0+ and will raise AttributeError on 4.2–5.3+.",
+        oldCode: 'ng.inputs.new("NodeSocketFloat", "Scale")',
+        fixCode: 'ng.interface.new_socket(\n    name="Scale", in_out="INPUT", socket_type="NodeSocketFloat"\n)'
+      },
+      {
+        id: "eevee-engine-name",
+        cat: "eevee",
+        sev: "break",
+        badge: "BREAKING 5.0+",
+        title: "Engine identifier 'BLENDER_EEVEE_NEXT' renamed back to 'BLENDER_EEVEE'",
+        regex: /["']BLENDER_EEVEE_NEXT["']/,
+        lineRegex: /["']BLENDER_EEVEE_NEXT["']/,
+        desc: "Blender 4.2–4.5 used `'BLENDER_EEVEE_NEXT'`, while Blender 5.0–5.3+ renamed the engine enum back to `'BLENDER_EEVEE'`. Hardcoding either breaks one side.",
+        oldCode: 'scene.render.engine = "BLENDER_EEVEE_NEXT"',
+        fixCode: 'engines = {e.identifier for e in scene.render.bl_rna.properties["engine"].enum_items}\nscene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in engines else "BLENDER_EEVEE"'
+      },
+      {
+        id: "eevee-legacy-flags",
+        cat: "eevee",
+        sev: "break",
+        badge: "BREAKING 4.2+",
+        title: "Legacy EEVEE flags (use_bloom / use_ssr / use_gtao) removed",
+        regex: /\.eevee\.(use_bloom|use_ssr|use_gtao|use_ssr_refraction|bloom_threshold|bloom_intensity)\b/,
+        lineRegex: /\.eevee\.(use_bloom|use_ssr|use_gtao|use_ssr_refraction|bloom_threshold|bloom_intensity)\b/,
+        desc: "EEVEE Next (4.2–5.3+) replaced legacy Bloom, SSR, and GTAO toggles with Raytracing (`scene.eevee.use_raytracing`) and the real-time Viewport Compositor Glare node.",
+        oldCode: 'scene.eevee.use_bloom = True\nscene.eevee.use_ssr = True',
+        fixCode: 'if hasattr(scene.eevee, "use_raytracing"):\n    scene.eevee.use_raytracing = True\n# For Bloom, use a CompositorNodeGlare (glare_type="BLOOM") in Viewport Compositor'
+      },
+      {
+        id: "eevee-mat-blend-shadow",
+        cat: "eevee",
+        sev: "break",
+        badge: "BREAKING 4.2+",
+        title: "Material.blend_method / shadow_method removed in EEVEE Next",
+        regex: /\.(blend_method|shadow_method)\s*=/,
+        lineRegex: /\.(blend_method|shadow_method)\s*=/,
+        desc: "`mat.blend_method` and `mat.shadow_method` were replaced by `mat.surface_render_method` (`'DITHERED'` / `'BLENDED'`) and shader-based shadow ray mixing.",
+        oldCode: 'mat.blend_method = "BLEND"\nmat.shadow_method = "NONE"',
+        fixCode: 'if hasattr(mat, "surface_render_method"):\n    mat.surface_render_method = "BLENDED"  # or "DITHERED"\n# For shadowless outlines, mix with Transparent BSDF using Light Path > Is Shadow Ray'
+      },
+      {
+        id: "shader-mixrgb",
+        cat: "eevee",
+        sev: "break",
+        badge: "BREAKING 4.0+",
+        title: "ShaderNodeMixRGB replaced by ShaderNodeMix (data_type='RGBA')",
+        regex: /["']ShaderNodeMixRGB["']/,
+        lineRegex: /["']ShaderNodeMixRGB["']/,
+        desc: "Use `ShaderNodeMix` with `data_type = 'RGBA'` (inputs: Factor=0, A=6, B=7; output: Result=2).",
+        oldCode: 'mix = nodes.new("ShaderNodeMixRGB")\nmix.blend_type = "MULTIPLY"',
+        fixCode: 'mix = nodes.new("ShaderNodeMix")\nmix.data_type = "RGBA"\nmix.blend_type = "MULTIPLY"  # Inputs: [0]=Factor, [6]=A, [7]=B -> Output [2]'
+      },
+      {
+        id: "shader-musgrave",
+        cat: "eevee",
+        sev: "break",
+        badge: "BREAKING 4.1+",
+        title: "ShaderNodeMusgraveTexture removed (merged into ShaderNodeTexNoise)",
+        regex: /["']ShaderNodeMusgraveTexture["']/,
+        lineRegex: /["']ShaderNodeMusgraveTexture["']/,
+        desc: "Musgrave Texture was merged into `ShaderNodeTexNoise` (`normalize = False`, `noise_type = 'MULTIFRACTAL'`).",
+        oldCode: 'n = nodes.new("ShaderNodeMusgraveTexture")',
+        fixCode: 'n = nodes.new("ShaderNodeTexNoise")\nn.noise_type = "MULTIFRACTAL"\nn.normalize = False'
+      },
+      {
+        id: "principled-legacy-sockets",
+        cat: "eevee",
+        sev: "break",
+        badge: "BREAKING 4.0+",
+        title: "Legacy Principled BSDF socket names (Specular / Coat / Transmission / Emission)",
+        regex: /\.inputs\s*\[\s*["'](Subsurface|Specular|Transmission|Coat|Clearcoat|Sheen|Emission)["']\s*\]/,
+        lineRegex: /\.inputs\s*\[\s*["'](Subsurface|Specular|Transmission|Coat|Clearcoat|Sheen|Emission)["']\s*\]/,
+        desc: "Principled BSDF v2 (4.0–5.3+) renamed these sockets to `'Subsurface Weight'`, `'Specular IOR Level'`, `'Transmission Weight'`, `'Coat Weight'`, `'Sheen Weight'`, and `'Emission Color'`.",
+        oldCode: 'bsdf.inputs["Specular"].default_value = 0.5\nbsdf.inputs["Emission"].default_value = (1, 0, 0, 1)',
+        fixCode: 'bsdf.inputs["Specular IOR Level"].default_value = 0.5\nbsdf.inputs["Emission Color"].default_value = (1, 0, 0, 1)'
+      },
+      {
+        id: "comp-scene-nodetree",
+        cat: "compositor",
+        sev: "break",
+        badge: "BREAKING 5.0+",
+        title: "scene.node_tree & CompositorNodeComposite changed in Blender 5.0+",
+        regex: /(scene\.node_tree\b|CompositorNodeComposite)/,
+        lineRegex: /(scene\.node_tree\b|CompositorNodeComposite)/,
+        desc: "In Blender 5.0+, the scene compositor moved from `scene.node_tree` + `CompositorNodeComposite` to a reusable `scene.compositing_node_group` (`CompositorNodeTree`) using `NodeGroupOutput`.",
+        oldCode: 'scene.use_nodes = True\ntree = scene.node_tree\ncomp = tree.nodes.new("CompositorNodeComposite")',
+        fixCode: 'if hasattr(scene, "compositing_node_group"):\n    if scene.compositing_node_group is None:\n        ng = bpy.data.node_groups.new("SceneComp", "CompositorNodeTree")\n        ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")\n        scene.compositing_node_group = ng\n    tree = scene.compositing_node_group  # Output via NodeGroupOutput\nelse:\n    scene.use_nodes = True\n    tree = scene.node_tree  # Blender 4.x'
+      },
+      {
+        id: "comp-glare-attrs",
+        cat: "compositor",
+        sev: "break",
+        badge: "BREAKING 4.4+",
+        title: "CompositorNodeGlare attributes (.threshold / .mix / .size) moved to input sockets",
+        regex: /glare\.(threshold|mix|size|quality)\s*=/,
+        lineRegex: /\.(threshold|mix|size)\s*=/,
+        desc: "In Blender 4.4–5.3+, Glare parameters became input sockets (`inputs[\"Threshold\"]`, `inputs[\"Strength\"]`, `inputs[\"Size\"]`) rather than node attributes.",
+        oldCode: 'glare.threshold = 1.2\nglare.mix = 0.0\nglare.size = 7',
+        fixCode: 'if "Threshold" in glare.inputs:\n    glare.inputs["Threshold"].default_value = 1.2\n    glare.inputs["Size"].default_value = 0.7\nelse:\n    glare.threshold = 1.2  # Older 4.x'
+      },
+      {
+        id: "anim-action-fcurves",
+        cat: "anim",
+        sev: "break",
+        badge: "BREAKING 5.0+",
+        title: "Slotted Actions: action.fcurves replaced by channelbag.fcurves",
+        regex: /\.action\.fcurves\b|\baction\.fcurves\b/,
+        lineRegex: /action\.fcurves\b/,
+        desc: "Blender 5.0+ enforces Slotted Actions (`ActionLayer` -> `ActionStrip` -> `Channelbag`). Access fcurves via `bpy_extras.anim_utils.action_get_channelbag_for_slot()`.",
+        oldCode: 'fc = obj.animation_data.action.fcurves.new("location", index=0)',
+        fixCode: 'from bpy_extras import anim_utils\nad = obj.animation_data\ncb = anim_utils.action_get_channelbag_for_slot(ad.action, ad.action_slot)\nfc = cb.fcurves.ensure("location", index=0)'
+      },
+      {
+        id: "gpv3-type",
+        cat: "anim",
+        sev: "break",
+        badge: "BREAKING 4.3+",
+        title: "Grease Pencil v2 ('GPENCIL' / grease_pencils) migrated to GPv3 ('GREASEPENCIL')",
+        regex: /["']GPENCIL["']|bpy\.data\.grease_pencils\b(?!_v3)/,
+        lineRegex: /["']GPENCIL["']|bpy\.data\.grease_pencils\b(?!_v3)/,
+        desc: "Grease Pencil v3 (Blender 4.3–5.3+) uses object type `'GREASEPENCIL'` and `bpy.data.grease_pencils_v3`.",
+        oldCode: 'if obj.type == "GPENCIL":\n    gp = bpy.data.grease_pencils.new("Lines")',
+        fixCode: 'if obj.type in {"GREASEPENCIL", "GPENCIL"}:\n    gp_pool = getattr(bpy.data, "grease_pencils_v3", bpy.data.grease_pencils)\n    gp = gp_pool.new("Lines")'
+      },
+      {
+        id: "mesh-auto-smooth",
+        cat: "mesh",
+        sev: "break",
+        badge: "BREAKING 4.1+",
+        title: "mesh.use_auto_smooth & mesh.calc_normals_split() removed",
+        regex: /\.(use_auto_smooth|auto_smooth_angle|calc_normals_split|free_normals_split)\b/,
+        lineRegex: /\.(use_auto_smooth|auto_smooth_angle|calc_normals_split|free_normals_split)\b/,
+        desc: "Removed in Blender 4.1+. Custom split normals now evaluate automatically via `mesh.corner_normals` and angle smoothing uses the Smooth by Angle modifier.",
+        oldCode: 'mesh.use_auto_smooth = True\nmesh.calc_normals_split()',
+        fixCode: '# Custom normals are always active in 4.2 - 5.3+\n# Read split normals directly via: mesh.corner_normals[loop_idx].vector'
+      },
+      {
+        id: "mesh-vertex-colors",
+        cat: "mesh",
+        sev: "warn",
+        badge: "DEPRECATED",
+        title: "mesh.vertex_colors deprecated in favor of mesh.color_attributes",
+        regex: /\.vertex_colors\b/,
+        lineRegex: /\.vertex_colors\b/,
+        desc: "Use `mesh.color_attributes.new(name, type='BYTE_COLOR', domain='CORNER')` (or `mesh.attributes` for float masks).",
+        oldCode: 'vcol = mesh.vertex_colors.new(name="Mask")',
+        fixCode: 'attr = mesh.color_attributes.new(name="Mask", type="BYTE_COLOR", domain="CORNER")'
+      },
+      {
+        id: "use-nodes-deprecation",
+        cat: "eevee",
+        sev: "warn",
+        badge: "DEPRECATION 5.x",
+        title: "Material.use_nodes / World.use_nodes deprecated (planned removal in 6.0)",
+        regex: /\b(mat|material|world|scene)\.use_nodes\s*=\s*True/,
+        lineRegex: /\.use_nodes\s*=\s*True/,
+        desc: "Blender 5.3 logs a `DeprecationWarning` on `.use_nodes = True` (materials and worlds always use nodes in 5.x+). Guard or check `if not mat.use_nodes:` only when supporting older versions.",
+        oldCode: 'mat.use_nodes = True',
+        fixCode: 'if hasattr(mat, "use_nodes") and not mat.use_nodes:\n    mat.use_nodes = True'
+      },
+      {
+        id: "perf-ops-in-loop",
+        cat: "mesh",
+        sev: "info",
+        badge: "PERF GOTCHA",
+        title: "Calling bpy.ops.* inside a Python loop causes heavy depsgraph stalls",
+        regex: /for\s+.+:\s*\n(?:[ \t]+.*\n){0,4}[ \t]+bpy\.ops\./,
+        lineRegex: /^\s+bpy\.ops\./,
+        desc: "Operators trigger a full scene/depsgraph refresh on every iteration. Switching batch loops to direct `bpy.data` / `obj[...]` / `foreach_set` calls often cuts runtime from minutes to milliseconds.",
+        oldCode: 'for obj in selected:\n    bpy.ops.object.shade_smooth()',
+        fixCode: '# Prefer direct Data API in tight loops:\nfor obj in selected:\n    if obj.type == "MESH":\n        obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))\n        obj.data.update()'
+      }
+    ];
+
+    const SAMPLES = {
+      gn53: `import bpy
+
+# Example Geometry Nodes builder that breaks silently in Blender 5.3.0
+ng = bpy.data.node_groups.new("MyVineGN", "GeometryNodeTree")
+ng.inputs.new("NodeSocketFloat", "Spacing")
+
+resample = ng.nodes.new("GeometryNodeResampleCurve")
+resample.mode = "LENGTH"
+
+obj = bpy.context.active_object
+mod = obj.modifiers.new("VineMod", "NODES")
+mod.node_group = ng
+mod["Socket_2"] = 0.05
+`,
+      eevee50: `import bpy
+
+scene = bpy.context.scene
+scene.render.engine = "BLENDER_EEVEE_NEXT"
+scene.eevee.use_bloom = True
+scene.eevee.use_ssr = True
+
+scene.use_nodes = True
+tree = scene.node_tree
+glare = tree.nodes.new("CompositorNodeGlare")
+glare.threshold = 1.0
+glare.mix = 0.0
+comp = tree.nodes.new("CompositorNodeComposite")
+
+mat = bpy.data.materials.new("GlassFX")
+mat.use_nodes = True
+mat.blend_method = "BLEND"
+mat.shadow_method = "NONE"
+`,
+      legacy: `import bpy
+
+obj = bpy.context.active_object
+mesh = obj.data
+mesh.use_auto_smooth = True
+mesh.calc_normals_split()
+vcol = mesh.vertex_colors.new(name="Wear")
+
+mat = obj.active_material
+bsdf = mat.node_tree.nodes["Principled BSDF"]
+bsdf.inputs["Specular"].default_value = 0.4
+bsdf.inputs["Emission"].default_value = (0.1, 0.8, 1.0, 1.0)
+mix = mat.node_tree.nodes.new("ShaderNodeMixRGB")
+mus = mat.node_tree.nodes.new("ShaderNodeMusgraveTexture")
+
+fc = obj.animation_data.action.fcurves.new("location", index=0)
+if obj.type == "GPENCIL":
+    gp = bpy.data.grease_pencils.new("Ink")
+`
+    };
+
+    const codeInput = document.getElementById("codeInput");
+    const findingsList = document.getElementById("findingsList");
+    let lastFindings = [];
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function runScan() {
+      const code = codeInput.value || "";
+      const lines = code.split(/\r?\n/);
+      document.getElementById("cntLines").textContent = code.trim() ? lines.length : 0;
+
+      if (!code.trim()) {
+        document.getElementById("cntBreak").textContent = "0";
+        document.getElementById("cntWarn").textContent = "0";
+        findingsList.innerHTML = '<div class="empty-state">Paste a Blender script or click a <strong>Sample</strong> button on the left to inspect Blender 4.2 &rarr; 5.3+ API compatibility.</div>';
+        lastFindings = [];
+        return;
+      }
+
+      const found = [];
+      for (const rule of RULES) {
+        if (!rule.regex.test(code)) continue;
+        const matchedLines = [];
+        lines.forEach((ln, idx) => {
+          if (rule.lineRegex.test(ln)) {
+            matchedLines.push({ num: idx + 1, text: ln.trim() });
+          }
+        });
+        found.push({ rule, matchedLines });
+      }
+      lastFindings = found;
+
+      const nBreak = found.filter(f => f.rule.sev === "break").length;
+      const nWarn = found.filter(f => f.rule.sev !== "break").length;
+      document.getElementById("cntBreak").textContent = nBreak;
+      document.getElementById("cntWarn").textContent = nWarn;
+
+      if (found.length === 0) {
+        findingsList.innerHTML = `
+          <div class="empty-state" style="color: var(--green);">
+            <strong>No known 4.2 &rarr; 5.3 breaking patterns detected!</strong><br/>
+            <span style="color: var(--muted); font-size:0.84rem;">Scanned ${lines.length} lines across ${RULES.length} verified Blender 5.3 API rules. Still test once in Blender 5.3 headless/viewport to catch runtime edge cases.</span>
+          </div>`;
+        return;
+      }
+
+      findingsList.innerHTML = found.map((item, i) => {
+        const r = item.rule;
+        const sevCls = r.sev === "break" ? "" : (r.sev === "warn" ? "warn" : "info");
+        const badgeCls = r.sev === "break" ? "sev-break" : (r.sev === "warn" ? "sev-warn" : "sev-info");
+        const lineSnippets = item.matchedLines.slice(0, 3).map(m =>
+          `<div class="f-line">Line ${m.num}: ${escapeHtml(m.text)}</div>`
+        ).join("");
+        return `
+          <div class="finding-card ${sevCls}">
+            <div class="f-top">
+              <span class="f-title">${escapeHtml(r.title)}</span>
+              <span class="sev-badge ${badgeCls}">${escapeHtml(r.badge)}</span>
+            </div>
+            <div class="f-meta">${escapeHtml(r.desc)}</div>
+            ${lineSnippets}
+            <div class="f-fix-wrap">
+              <button class="copy-btn" onclick="copyFix(${i}, this)">Copy Fix</button>
+              <div class="f-fix">${escapeHtml(r.fixCode)}</div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function copyFix(idx, btn) {
+      const text = lastFindings[idx]?.rule.fixCode || "";
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy Fix"; }, 1400);
+      });
+    }
+
+    function copyRefFix(ruleId, btn) {
+      const r = RULES.find(x => x.id === ruleId);
+      if (!r) return;
+      navigator.clipboard.writeText(r.fixCode).then(() => {
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy Fix"; }, 1400);
+      });
+    }
+
+    function copyMarkdownReport() {
+      const btn = document.getElementById("copyReportBtn");
+      if (!lastFindings.length) {
+        btn.textContent = "Nothing to copy";
+        setTimeout(() => { btn.textContent = "Copy Markdown Summary"; }, 1200);
+        return;
+      }
+      const md = [
+        "## Blender 4.2 -> 5.3+ Migration Audit",
+        ...lastFindings.map(f => {
+          const lns = f.matchedLines.map(m => `L${m.num}`).join(", ");
+          return `- **[${f.rule.badge}] ${f.rule.title}**${lns ? ` (${lns})` : ""}: ${f.rule.desc}`;
+        })
+      ].join("\n");
+      navigator.clipboard.writeText(md).then(() => {
+        btn.textContent = "Copied Markdown!";
+        setTimeout(() => { btn.textContent = "Copy Markdown Summary"; }, 1500);
+      });
+    }
+
+    function loadSample(key) {
+      codeInput.value = SAMPLES[key] || "";
+      runScan();
+    }
+
+    function clearCode() {
+      codeInput.value = "";
+      runScan();
+    }
+
+    // Live debounced scanning on edit
+    let scanTimer = null;
+    codeInput.addEventListener("input", () => {
+      clearTimeout(scanTimer);
+      scanTimer = setTimeout(runScan, 180);
+    });
+
+    // File picker & Drag-and-Drop
+    document.getElementById("filePicker").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { codeInput.value = reader.result; runScan(); };
+      reader.readAsText(file);
+    });
+    const dropZone = document.getElementById("dropZone");
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drop-active"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drop-active"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drop-active");
+      const file = e.dataTransfer.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { codeInput.value = reader.result; runScan(); };
+      reader.readAsText(file);
+    });
+
+    // Render Reference Cheat Sheet
+    document.getElementById("ruleTotal").textContent = RULES.length;
+    function renderCheatSheet(cat = "all") {
+      const list = cat === "all" ? RULES : RULES.filter(r => r.cat === cat);
+      document.getElementById("refGrid").innerHTML = list.map(r => {
+        const badgeCls = r.sev === "break" ? "sev-break" : (r.sev === "warn" ? "sev-warn" : "sev-info");
+        return `
+          <article class="ref-card">
+            <div class="f-top">
+              <h3>${escapeHtml(r.title)}</h3>
+              <span class="sev-badge ${badgeCls}">${escapeHtml(r.badge)}</span>
+            </div>
+            <p>${escapeHtml(r.desc)}</p>
+            <div class="ref-code-old"># Old (breaks / deprecated)\n${escapeHtml(r.oldCode)}</div>
+            <div class="f-fix-wrap">
+              <button class="copy-btn" onclick="copyRefFix('${r.id}', this)">Copy Fix</button>
+              <div class="ref-code-new"># Cross-version 4.2 - 5.3+ Fix\n${escapeHtml(r.fixCode)}</div>
+            </div>
+          </article>`;
+      }).join("");
+    }
+    renderCheatSheet("all");
+
+    document.querySelectorAll("#filterTabs .ftab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#filterTabs .ftab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderCheatSheet(btn.dataset.cat);
+      });
+    });
+
+    // Auto-load GN 5.3 sample on first visit so visitors see the tool alive immediately
+    loadSample("gn53");
+  </script>
+</body>
+</html>
