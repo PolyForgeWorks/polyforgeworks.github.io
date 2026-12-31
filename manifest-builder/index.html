@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blender 4.2–5.3+ Extension Manifest Generator &amp; ZIP Validator — PolyForgeWorks</title>
+  <meta name="description" content="Free local-in-browser blender_manifest.toml generator, bl_info converter, and Extension .zip package validator for Blender 4.2 – 5.3+. Zero uploads, official schema checks." />
+  <meta property="og:title" content="Blender 4.2–5.3+ Extension Manifest Builder &amp; ZIP Validator" />
+  <meta property="og:description" content="Generate valid blender_manifest.toml files from legacy bl_info and audit Blender Extension .zip packages locally in your browser." />
+  <style>
+    :root {
+      --bg: #080c12;
+      --surface: #0f1520;
+      --surface-2: #151e2d;
+      --code-bg: #0a0f18;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(148, 163, 184, 0.34);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #34f582;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --red: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1100px 550px at 50% -10%, rgba(52, 245, 130, 0.08), transparent 65%),
+                  radial-gradient(900px 500px at 80% 10%, rgba(56, 189, 248, 0.08), transparent 60%), var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    code, pre, textarea, .mono {
+      font-family: "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 12, 18, 0.84);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1180px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
+    .brand-dot { width: 11px; height: 11px; border-radius: 3px; background: linear-gradient(135deg, var(--green), var(--cyan)); }
+    .nav-links { display: flex; gap: 18px; align-items: center; font-size: 0.9rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-pill {
+      padding: 7px 14px; border-radius: 999px; background: var(--surface-2);
+      border: 1px solid var(--border-hi); color: var(--text) !important; font-weight: 600;
+    }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 38px 24px 80px; }
+    .hero { text-align: center; margin-bottom: 30px; }
+    .trust-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      background: rgba(52, 245, 130, 0.12); color: var(--green);
+      border: 1px solid rgba(52, 245, 130, 0.35); margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(1.85rem, 4vw, 2.85rem); font-weight: 850; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 10px; }
+    .hero h1 span {
+      background: linear-gradient(95deg, #fff 10%, #34f582 55%, #38bdf8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { max-width: 720px; margin: 0 auto; color: var(--muted); font-size: 0.98rem; }
+
+    /* Mode Switcher */
+    .mode-bar { display: flex; justify-content: center; gap: 10px; margin: 24px 0 28px; flex-wrap: wrap; }
+    .mode-btn {
+      padding: 10px 20px; border-radius: 12px; font-size: 0.92rem; font-weight: 700;
+      background: var(--surface); border: 1px solid var(--border-hi); color: var(--muted);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .mode-btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--cyan); color: #e0f2fe; }
+    .mode-btn:hover { color: var(--text); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 22px; align-items: start; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .panel-head {
+      padding: 14px 18px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .panel-head h2 { font-size: 0.95rem; font-weight: 750; }
+    .panel-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.8rem; font-weight: 700; color: #cbd5e1; display: flex; justify-content: space-between; }
+    .field label span.hint { font-weight: 500; color: var(--muted); font-size: 0.74rem; }
+    .field input, .field select, .field textarea {
+      background: var(--code-bg); border: 1px solid var(--border-hi); border-radius: 10px;
+      color: var(--text); padding: 9px 12px; font-size: 0.86rem; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--cyan); }
+
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag-chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      background: var(--code-bg); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer; user-select: none; transition: all 0.12s ease;
+    }
+    .tag-chip.on { background: rgba(52, 245, 130, 0.16); border-color: var(--green); color: #bbf7d0; }
+
+    .perm-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .perm-row {
+      display: grid; grid-template-columns: 120px 1fr; gap: 10px; align-items: center;
+      background: rgba(10, 15, 24, 0.65); padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .perm-row label { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .perm-row input[type="text"] {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); padding: 6px 9px; font-size: 0.8rem;
+    }
+
+    .btn {
+      padding: 8px 14px; border-radius: 9px; font-size: 0.82rem; font-weight: 700;
+      border: 1px solid var(--border-hi); background: var(--surface-2); color: #e2e8f0;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .btn:hover { border-color: var(--cyan); color: #fff; }
+    .btn-green { background: var(--green); color: #05160c; border-color: transparent; }
+    .btn-green:hover { filter: brightness(1.06); color: #05160c; }
+    .btn-cyan { background: var(--cyan); color: #05121d; border-color: transparent; }
+
+    pre.toml-out {
+      background: var(--code-bg); padding: 18px; font-size: 0.84rem; line-height: 1.58;
+      color: #a5f3fc; overflow-x: auto; min-height: 290px; white-space: pre;
+    }
+
+    .check-list { display: flex; flex-direction: column; gap: 8px; }
+    .chk {
+      padding: 9px 12px; border-radius: 10px; font-size: 0.82rem;
+      background: rgba(10, 15, 24, 0.8); border: 1px solid var(--border);
+      border-left: 3px solid var(--green); display: flex; justify-content: space-between; gap: 10px;
+    }
+    .chk.warn { border-left-color: var(--amber); color: #fde68a; }
+    .chk.fail { border-left-color: var(--red); color: #fda4af; }
+    .chk strong { font-weight: 700; }
+
+    /* bl_info importer box */
+    .import-box {
+      background: rgba(10, 15, 24, 0.72); border: 1px dashed var(--border-hi);
+      border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .import-box textarea { min-height: 76px; font-size: 0.78rem; }
+
+    /* ZIP Dropzone */
+    .zip-drop {
+      border: 2px dashed rgba(56, 189, 248, 0.45); border-radius: 16px;
+      background: rgba(10, 15, 24, 0.7); padding: 46px 24px; text-align: center;
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .zip-drop:hover, .zip-drop.drag { border-color: var(--green); background: rgba(52, 245, 130, 0.06); }
+    .zip-drop h3 { font-size: 1.1rem; margin-bottom: 6px; }
+    .zip-drop p { font-size: 0.86rem; color: var(--muted); }
+    .file-tree {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; max-height: 240px; overflow-y: auto; font-size: 0.78rem; color: #cbd5e1;
+      white-space: pre;
+    }
+
+    .hidden { display: none !important; }
+    footer {
+      border-top: 1px solid var(--border); padding: 30px 24px; color: var(--muted); font-size: 0.86rem;
+    }
+    .foot-inner {
+      max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .foot-inner a { color: #cbd5e1; text-decoration: underline; text-underline-offset: 3px; }
+    .foot-inner a:hover { color: var(--green); }
+
+    @media (max-width: 920px) {
+      .grid-2, .field-row { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-dot"></span>
+        <span>PolyForgeWorks</span>
+      </a>
+      <nav class="nav-links">
+        <a href="../index.html">Blender 5.3 Extensions</a>
+        <a href="../blender-5-3-checker/">5.3 API Checker</a>
+        <a href="#top" style="color:var(--green); font-weight:700;">Manifest &amp; ZIP Validator</a>
+        <a class="nav-pill" href="https://github.com/PolyForgeWorks" target="_blank" rel="noopener">GitHub (GPL-3.0)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div class="trust-pill">100% Local in Browser &bull; Zero Uploads &bull; Blender 4.2 – 5.3+ Extensions Spec</div>
+      <h1><span>Blender Extension Manifest Builder &amp; ZIP Validator</span></h1>
+      <p>
+        Convert legacy <code>bl_info</code> dicts into official Blender 4.2–5.3+ <code>blender_manifest.toml</code> files,
+        or drop any extension <code>.zip</code> package to catch nested-folder bugs, junk <code>__pycache__</code> files, and schema errors before uploading.
+      </p>
+    </section>
+
+    <div class="mode-bar">
+      <button class="mode-btn active" id="tabBuilder" onclick="switchMode('builder')">1. Manifest Generator (TOML)</button>
+      <button class="mode-btn" id="tabZip" onclick="switchMode('zip')">2. Extension .ZIP Package Validator</button>
+    </div>
+
+    <!-- MODE 1: MANIFEST GENERATOR -->
+    <section id="paneBuilder" class="grid-2">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Extension Metadata</h2>
+          <button class="btn" onclick="loadExample()">Load Example</button>
+        </div>
+        <div class="panel-body">
+          <div class="import-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="font-size:0.82rem; color:var(--cyan);">Optional: Import from legacy bl_info = { ... }</strong>
+              <button class="btn btn-cyan" onclick="parseBlInfo()" style="padding:5px 10px; font-size:0.76rem;">Auto-Fill from bl_info</button>
+            </div>
+            <textarea id="blInfoInput" class="mono" placeholder='Paste bl_info = {"name": "My Tool", "author": "Jane", "version": (1, 0, 0), "blender": (4, 2, 0), "description": "..."}'></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>Extension ID <span class="hint">snake_case only</span></label>
+              <input id="fId" class="mono" value="my_awesome_addon" oninput="renderToml()" />
+            </div>
+            <div class="field">
+              <label>Version <span class="hint">SemVer X.Y.Z</span></label>
+              <input id="fVer" class="mono" value="1.0.0" oninput="renderToml()" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Display Name</label>
+            <input id="fName" value="My Awesome Blender Tool" oninput="renderToml()" />
+          </div>
+
+          <div class="field">
+            <label>Tagline <span class="hint" id="tagLenHint">0 / 64 chars (no trailing period)</span></label>
+            <input id="fTagline" value="Fast non-destructive procedural workflow tool for Blender 5.3" oninput="renderToml()" />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>Maintainer</label>
+              <input id="fMaint" value="Your Name <you@example.com>" oninput="renderToml()" />
+            </div>
+            <div class="field">
+              <label>Type</label>
+              <select id="fType" onchange="renderToml()">
+                <option value="add-on" selected>add-on</option>
+                <option value="theme">theme</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>Min Blender Version <span class="hint">&gt;= 4.2.0</span></label>
+              <input id="fMinVer" class="mono" value="4.2.0" oninput="renderToml()" />
+            </div>
+            <div class="field">
+              <label>License (SPDX)</label>
+              <select id="fLic" onchange="renderToml()">
+                <option value="SPDX:GPL-3.0-or-later" selected>SPDX:GPL-3.0-or-later (Recommended)</option>
+                <option value="SPDX:GPL-2.0-or-later">SPDX:GPL-2.0-or-later</option>
+                <option value="SPDX:GPL-3.0-only">SPDX:GPL-3.0-only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Website (Optional)</label>
+            <input id="fWeb" placeholder="https://github.com/yourname/your-addon" oninput="renderToml()" />
+          </div>
+
+          <div class="field">
+            <label>Official Add-on Tags <span class="hint">Pick 1–3</span></label>
+            <div class="tag-cloud" id="tagCloud"></div>
+          </div>
+
+          <div class="field">
+            <label>Permissions (Only enable if required by your code)</label>
+            <div class="perm-grid">
+              <div class="perm-row">
+                <label><input type="checkbox" id="pFiles" onchange="renderToml()" /> files</label>
+                <input type="text" id="pFilesWhy" value="Import and export textures or presets on disk" oninput="renderToml()" />
+              </div>
+              <div class="perm-row">
+                <label><input type="checkbox" id="pNet" onchange="renderToml()" /> network</label>
+                <input type="text" id="pNetWhy" value="Download online asset library metadata" oninput="renderToml()" />
+              </div>
+              <div class="perm-row">
+                <label><input type="checkbox" id="pClip" onchange="renderToml()" /> clipboard</label>
+                <input type="text" id="pClipWhy" value="Copy node presets to system clipboard" oninput="renderToml()" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>blender_manifest.toml Preview</h2>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" id="btnCopyToml" onclick="copyToml()">Copy TOML</button>
+            <button class="btn btn-green" onclick="downloadToml()">Download .toml</button>
+          </div>
+        </div>
+        <pre class="toml-out" id="tomlOut"></pre>
+        <div class="panel-body" style="border-top: 1px solid var(--border);">
+          <strong style="font-size:0.84rem; color:#cbd5e1;">Live Schema Validation</strong>
+          <div class="check-list" id="tomlChecks"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: EXTENSION ZIP VALIDATOR -->
+    <section id="paneZip" class="grid-2 hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Inspect Local Extension .ZIP</h2>
+          <span style="font-size:0.78rem; color:var(--green);">100% Offline Browser Parser</span>
+        </div>
+        <div class="panel-body">
+          <div class="zip-drop" id="zipDrop" onclick="document.getElementById('zipInput').click()">
+            <h3>Drop your Blender Extension <code>.zip</code> here</h3>
+            <p>Or click to browse. Reads ZIP headers &amp; validates <code>blender_manifest.toml</code> locally — nothing is ever uploaded.</p>
+            <input type="file" id="zipInput" accept=".zip" class="hidden" />
+          </div>
+          <div id="zipMeta" style="font-size:0.84rem; color:var(--muted);">No archive selected yet.</div>
+          <div>
+            <strong style="font-size:0.82rem; color:#cbd5e1; display:block; margin-bottom:6px;">Archive Contents</strong>
+            <div class="file-tree" id="zipTree">Drop a .zip file above to inspect its directory structure...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Package Audit Checklist</h2>
+          <span id="zipScore" style="font-size:0.8rem; font-weight:700; color:var(--muted);">Waiting...</span>
+        </div>
+        <div class="panel-body">
+          <div class="check-list" id="zipChecks">
+            <div class="chk" style="border-left-color:var(--cyan);">
+              <span>Checks: manifest presence, single-root vs double-nested folder, <code>__init__.py</code> placement, <code>__pycache__</code> / <code>.DS_Store</code> junk files, and TOML schema rules.</span>
+            </div>
+          </div>
+          <div id="zipTomlBox" class="hidden">
+            <strong style="font-size:0.82rem; color:#cbd5e1; display:block; margin-bottom:6px;">Extracted blender_manifest.toml</strong>
+            <pre class="toml-out" id="zipTomlPreview" style="min-height:140px; border-radius:10px; border:1px solid var(--border);"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-inner">
+      <div>Maintained by <strong>PolyForgeWorks</strong> &bull; Free local developer tools for Blender 4.2–5.3+. Feedback: <a href="mailto:codesummer369@gmail.com">codesummer369@gmail.com</a>.</div>
+      <div><a href="../index.html">Explore Free GPL-3.0 Blender 5.3 Extensions &rarr;</a></div>
+    </div>
+  </footer>
+
+  <script>
+    const OFFICIAL_TAGS = [
+      "3D View", "Add Mesh", "Animation", "Bake", "Camera", "Compositing",
+      "Game Engine", "Geometry Nodes", "Import-Export", "Lighting", "Material",
+      "Mesh", "Modeling", "Node", "Object", "Paint", "Pipeline", "Render",
+      "Rigging", "Sculpt", "Sequencer", "System", "UV", "User Interface"
+    ];
+    let selectedTags = new Set(["3D View", "Material"]);
+
+    // Render tag chips
+    const tagCloud = document.getElementById("tagCloud");
+    function renderTags() {
+      tagCloud.innerHTML = OFFICIAL_TAGS.map(t =>
+        `<span class="tag-chip ${selectedTags.has(t) ? 'on' : ''}" onclick="toggleTag('${t}')">${t}</span>`
+      ).join("");
+    }
+    function toggleTag(t) {
+      if (selectedTags.has(t)) selectedTags.delete(t);
+      else selectedTags.add(t);
+      renderTags();
+      renderToml();
+    }
+    renderTags();
+
+    function switchMode(mode) {
+      document.getElementById("paneBuilder").classList.toggle("hidden", mode !== "builder");
+      document.getElementById("paneZip").classList.toggle("hidden", mode !== "zip");
+      document.getElementById("tabBuilder").classList.toggle("active", mode === "builder");
+      document.getElementById("tabZip").classList.toggle("active", mode === "zip");
+    }
+
+    function escToml(s) {
+      return (s || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    }
+
+    function validateFields(d) {
+      const checks = [];
+      if (/^[a-z][a-z0-9_]*$/.test(d.id)) {
+        checks.push({ cls: "", msg: `Valid Extension ID: "${d.id}"` });
+      } else {
+        checks.push({ cls: "fail", msg: `ID "${d.id}" must be lowercase snake_case (a-z, 0-9, _), starting with a letter.` });
+      }
+      if (/^\d+\.\d+\.\d+$/.test(d.version)) {
+        checks.push({ cls: "", msg: `Valid SemVer version: ${d.version}` });
+      } else {
+        checks.push({ cls: "fail", msg: `Version "${d.version}" must be 3-part SemVer (e.g. 1.0.0, no leading "v").` });
+      }
+      const tlen = (d.tagline || "").length;
+      if (tlen === 0) {
+        checks.push({ cls: "fail", msg: "Tagline is required." });
+      } else if (tlen > 64) {
+        checks.push({ cls: "fail", msg: `Tagline is ${tlen} chars (official Extensions Platform max is 64 chars).` });
+      } else if (d.tagline.trim().endsWith(".")) {
+        checks.push({ cls: "warn", msg: "Tagline should not end with a trailing period." });
+      } else {
+        checks.push({ cls: "", msg: `Tagline length OK (${tlen} / 64 chars).` });
+      }
+      const mParts = (d.minVer || "").split(".").map(Number);
+      if (mParts.length === 3 && (mParts[0] > 4 || (mParts[0] === 4 && mParts[1] >= 2))) {
+        checks.push({ cls: "", msg: `blender_version_min (${d.minVer}) supports Blender 4.2+ Extensions.` });
+      } else {
+        checks.push({ cls: "fail", msg: `blender_version_min must be "4.2.0" or higher for Extensions.` });
+      }
+      if ((d.license || "").startsWith("SPDX:GPL")) {
+        checks.push({ cls: "", msg: `GPL-compatible SPDX license (${d.license}).` });
+      } else {
+        checks.push({ cls: "fail", msg: `Blender add-ons require a GPL-compatible SPDX identifier (e.g. SPDX:GPL-3.0-or-later).` });
+      }
+      if (d.tags && d.tags.length > 0) {
+        checks.push({ cls: "", msg: `${d.tags.length} official tag(s) selected.` });
+      } else {
+        checks.push({ cls: "warn", msg: "Add at least 1 official tag for discoverability." });
+      }
+      return checks;
+    }
+
+    function renderToml() {
+      const id = document.getElementById("fId").value.trim();
+      const version = document.getElementById("fVer").value.trim();
+      const name = document.getElementById("fName").value.trim();
+      const tagline = document.getElementById("fTagline").value.trim();
+      const maintainer = document.getElementById("fMaint").value.trim();
+      const type = document.getElementById("fType").value;
+      const minVer = document.getElementById("fMinVer").value.trim();
+      const license = document.getElementById("fLic").value;
+      const website = document.getElementById("fWeb").value.trim();
+      const tags = Array.from(selectedTags);
+
+      document.getElementById("tagLenHint").textContent = `${tagline.length} / 64 chars (no trailing period)`;
+      document.getElementById("tagLenHint").style.color = tagline.length > 64 ? "var(--red)" : "var(--muted)";
+
+      const lines = [
+        `schema_version = "1.0.0"`,
+        ``,
+        `id = "${escToml(id)}"`,
+        `version = "${escToml(version)}"`,
+        `name = "${escToml(name)}"`,
+        `tagline = "${escToml(tagline)}"`,
+        `maintainer = "${escToml(maintainer)}"`,
+        `type = "${escToml(type)}"`,
+      ];
+      if (website) lines.push(`website = "${escToml(website)}"`);
+      lines.push(``);
+      if (tags.length) {
+        lines.push(`tags = [${tags.map(t => `"${escToml(t)}"`).join(", ")}]`);
+      }
+      lines.push(`blender_version_min = "${escToml(minVer)}"`);
+      lines.push(`license = ["${escToml(license)}"]`);
+
+      const perms = [];
+      if (document.getElementById("pFiles").checked) perms.push(`files = "${escToml(document.getElementById("pFilesWhy").value.trim())}"`);
+      if (document.getElementById("pNet").checked) perms.push(`network = "${escToml(document.getElementById("pNetWhy").value.trim())}"`);
+      if (document.getElementById("pClip").checked) perms.push(`clipboard = "${escToml(document.getElementById("pClipWhy").value.trim())}"`);
+      if (perms.length) {
+        lines.push(``, `[permissions]`, ...perms);
+      }
+
+      document.getElementById("tomlOut").textContent = lines.join("\n") + "\n";
+
+      const checks = validateFields({ id, version, tagline, minVer, license, tags });
+      document.getElementById("tomlChecks").innerHTML = checks.map(c =>
+        `<div class="chk ${c.cls}"><span>${c.msg}</span><strong>${c.cls === "fail" ? "FIX" : c.cls === "warn" ? "NOTE" : "OK"}</strong></div>`
+      ).join("");
+    }
+
+    function parseBlInfo() {
+      const raw = document.getElementById("blInfoInput").value || "";
+      const grabStr = (key) => {
+        const m = raw.match(new RegExp(`["']${key}["']\\s*:\\s*["']([^"']+)["']`));
+        return m ? m[1] : null;
+      };
+      const grabTuple = (key) => {
+        const m = raw.match(new RegExp(`["']${key}["']\\s*:\\s*\\(\\s*(\\d+)\\s*,\\s*(\\d+)(?:\\s*,\\s*(\\d+))?`));
+        return m ? `${m[1]}.${m[2]}.${m[3] || "0"}` : null;
+      };
+      const nm = grabStr("name");
+      const au = grabStr("author");
+      const desc = grabStr("description");
+      const ver = grabTuple("version");
+      const bl = grabTuple("blender");
+      const cat = grabStr("category");
+      if (nm) {
+        document.getElementById("fName").value = nm;
+        document.getElementById("fId").value = nm.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "my_addon";
+      }
+      if (au) document.getElementById("fMaint").value = au;
+      if (desc) document.getElementById("fTagline").value = desc.replace(/\.$/, "").slice(0, 64);
+      if (ver) document.getElementById("fVer").value = ver;
+      if (bl) {
+        const parts = bl.split(".").map(Number);
+        document.getElementById("fMinVer").value = (parts[0] > 4 || (parts[0] === 4 && parts[1] >= 2)) ? bl : "4.2.0";
+      }
+      if (cat && OFFICIAL_TAGS.includes(cat)) {
+        selectedTags = new Set([cat]);
+        renderTags();
+      }
+      renderToml();
+    }
+
+    function loadExample() {
+      document.getElementById("blInfoInput").value =
+`bl_info = {
+    "name": "Patina Lite",
+    "author": "PolyForgeWorks",
+    "version": (1, 0, 0),
+    "blender": (4, 2, 0),
+    "description": "Free 1-click procedural edge wear and rust for EEVEE & Cycles",
+    "category": "Material",
+}`;
+      parseBlInfo();
+    }
+
+    function copyToml() {
+      const btn = document.getElementById("btnCopyToml");
+      navigator.clipboard.writeText(document.getElementById("tomlOut").textContent).then(() => {
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Copy TOML"; }, 1400);
+      });
+    }
+
+    function downloadToml() {
+      const blob = new Blob([document.getElementById("tomlOut").textContent], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "blender_manifest.toml";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    renderToml();
+
+    // =========================================================================
+    // ZERO-DEPENDENCY LOCAL ZIP PARSER + BLENDER EXTENSION VALIDATOR
+    // =========================================================================
+    async function inflateRaw(u8) {
+      if (typeof DecompressionStream === "undefined") return null;
+      const ds = new DecompressionStream("deflate-raw");
+      const writer = ds.writable.getWriter();
+      writer.write(u8);
+      writer.close();
+      const resp = new Response(ds.readable);
+      return new Uint8Array(await resp.arrayBuffer());
+    }
+
+    function parseZipEntries(buf) {
+      const view = new DataView(buf);
+      const u8 = new Uint8Array(buf);
+      // Locate End of Central Directory (0x06054b50)
+      let eocd = -1;
+      for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) throw new Error("Not a valid ZIP archive (EOCD signature missing).");
+      const totalEntries = view.getUint16(eocd + 10, true);
+      const cdOffset = view.getUint32(eocd + 16, true);
+      const decoder = new TextDecoder("utf-8");
+
+      const entries = [];
+      let p = cdOffset;
+      for (let idx = 0; idx < totalEntries; idx++) {
+        if (view.getUint32(p, true) !== 0x02014b50) break;
+        const method = view.getUint16(p + 10, true);
+        const compSize = view.getUint32(p + 20, true);
+        const uncompSize = view.getUint32(p + 24, true);
+        const nameLen = view.getUint16(p + 28, true);
+        const extraLen = view.getUint16(p + 30, true);
+        const commentLen = view.getUint16(p + 32, true);
+        const localOff = view.getUint32(p + 42, true);
+        const name = decoder.decode(u8.subarray(p + 46, p + 46 + nameLen));
+        entries.push({ name, method, compSize, uncompSize, localOff });
+        p += 46 + nameLen + extraLen + commentLen;
+      }
+      return { entries, u8, view };
+    }
+
+    async function extractTextEntry(parsed, entry) {
+      const { u8, view } = parsed;
+      const off = entry.localOff;
+      if (view.getUint32(off, true) !== 0x04034b50) return null;
+      const nLen = view.getUint16(off + 26, true);
+      const eLen = view.getUint16(off + 28, true);
+      const dataStart = off + 30 + nLen + eLen;
+      const slice = u8.subarray(dataStart, dataStart + entry.compSize);
+      let rawBytes = null;
+      if (entry.method === 0) rawBytes = slice;
+      else if (entry.method === 8) rawBytes = await inflateRaw(slice);
+      if (!rawBytes) return null;
+      return new TextDecoder("utf-8").decode(rawBytes);
+    }
+
+    async function auditZipFile(file) {
+      const buf = await file.arrayBuffer();
+      const checks = [];
+      let parsed;
+      try {
+        parsed = parseZipEntries(buf);
+      } catch (err) {
+        document.getElementById("zipChecks").innerHTML = `<div class="chk fail"><span>${err.message}</span><strong>FAIL</strong></div>`;
+        return;
+      }
+
+      const files = parsed.entries.filter(e => !e.name.endsWith("/"));
+      const totalKB = (files.reduce((a, b) => a + b.uncompSize, 0) / 1024).toFixed(1);
+      document.getElementById("zipMeta").textContent = `${file.name} — ${files.length} files (${totalKB} KB uncompressed)`;
+      document.getElementById("zipTree").textContent = files.map(e => `${e.name}  (${(e.uncompSize / 1024).toFixed(1)} KB)`).join("\n");
+
+      // 1. Find blender_manifest.toml
+      const manifests = files.filter(e => e.name === "blender_manifest.toml" || e.name.endsWith("/blender_manifest.toml"));
+      const inits = files.filter(e => e.name === "__init__.py" || e.name.endsWith("/__init__.py"));
+
+      if (manifests.length === 0) {
+        checks.push({ cls: "fail", msg: "Missing blender_manifest.toml (required for Blender 4.2–5.3+ Extensions)." });
+      } else {
+        const mf = manifests[0];
+        const depth = mf.name.split("/").length - 1;
+        if (depth <= 1) {
+          checks.push({ cls: "", msg: `Found ${mf.name} at valid depth (${depth === 0 ? "ZIP root" : "single top-level folder"}).` });
+        } else {
+          checks.push({ cls: "fail", msg: `Double-nested manifest detected (${mf.name}). Blender expects manifest at ZIP root or 1 folder deep.` });
+        }
+
+        // Check __init__.py sibling
+        const dirPrefix = depth === 0 ? "" : mf.name.slice(0, mf.name.lastIndexOf("/") + 1);
+        const hasSiblingInit = files.some(e => e.name === dirPrefix + "__init__.py");
+        if (hasSiblingInit) {
+          checks.push({ cls: "", msg: `Found ${dirPrefix}__init__.py next to manifest.` });
+        } else {
+          checks.push({ cls: "fail", msg: `Missing ${dirPrefix}__init__.py next to blender_manifest.toml.` });
+        }
+
+        // Extract & validate TOML contents
+        const tomlText = await extractTextEntry(parsed, mf);
+        if (tomlText) {
+          document.getElementById("zipTomlBox").classList.remove("hidden");
+          document.getElementById("zipTomlPreview").textContent = tomlText;
+          const grab = (k) => {
+            const m = tomlText.match(new RegExp(`^\\s*${k}\\s*=\\s*"([^"]*)"`, "m"));
+            return m ? m[1] : "";
+          };
+          const licM = tomlText.match(/^\s*license\s*=\s*\[\s*"([^"]*)"/m);
+          const tagsM = tomlText.match(/^\s*tags\s*=\s*\[([^\]]*)\]/m);
+          const tagsArr = tagsM ? (tagsM[1].match(/"([^"]+)"/g) || []).map(s => s.slice(1, -1)) : [];
+          checks.push(...validateFields({
+            id: grab("id"),
+            version: grab("version"),
+            tagline: grab("tagline"),
+            minVer: grab("blender_version_min"),
+            license: licM ? licM[1] : "",
+            tags: tagsArr,
+          }));
+        }
+      }
+
+      // 2. Junk files check
+      const junk = files.filter(e => /(^|\/)(__pycache__|\.git|\.vscode|\.DS_Store|Thumbs\.db)(\/|$)|\.pyc$/i.test(e.name));
+      if (junk.length === 0) {
+        checks.push({ cls: "", msg: "Zero junk files (__pycache__, .pyc, .DS_Store, .git)." });
+      } else {
+        checks.push({ cls: "warn", msg: `Found ${junk.length} junk/cache file(s) (e.g. ${junk[0].name}) — remove before publishing.` });
+      }
+
+      // 3. Nested __init__.py warning if no manifest
+      if (manifests.length === 0 && inits.length > 0) {
+        checks.push({ cls: "warn", msg: `Legacy add-on layout detected (${inits[0].name}). Generate a blender_manifest.toml in Tab 1 to support Blender 4.2–5.3+ Extensions.` });
+      }
+
+      const fails = checks.filter(c => c.cls === "fail").length;
+      const warns = checks.filter(c => c.cls === "warn").length;
+      const scoreEl = document.getElementById("zipScore");
+      scoreEl.textContent = fails ? `${fails} Error(s), ${warns} Warning(s)` : (warns ? `PASS (${warns} Warning)` : "ALL CHECKS PASSED");
+      scoreEl.style.color = fails ? "var(--red)" : (warns ? "var(--amber)" : "var(--green)");
+
+      document.getElementById("zipChecks").innerHTML = checks.map(c =>
+        `<div class="chk ${c.cls}"><span>${c.msg}</span><strong>${c.cls === "fail" ? "FAIL" : c.cls === "warn" ? "WARN" : "PASS"}</strong></div>`
+      ).join("");
+    }
+
+    const zipDrop = document.getElementById("zipDrop");
+    const zipInput = document.getElementById("zipInput");
+    zipInput.addEventListener("change", (e) => { if (e.target.files[0]) auditZipFile(e.target.files[0]); });
+    zipDrop.addEventListener("dragover", (e) => { e.preventDefault(); zipDrop.classList.add("drag"); });
+    zipDrop.addEventListener("dragleave", () => zipDrop.classList.remove("drag"));
+    zipDrop.addEventListener("drop", (e) => {
+      e.preventDefault(); zipDrop.classList.remove("drag");
+      if (e.dataTransfer.files[0]) auditZipFile(e.dataTransfer.files[0]);
+    });
+  </script>
+</body>
+</html>
