@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Procedural Architectural Foliage in Blender 5.3: Edge-Loop Hanging Vine Curtains & Multi-Mesh BVH Surface Crawling | PolyForgeWorks</title>
+  <meta name="description" content="How to drape realistic hanging vine curtains along architectural balconies from Edit-Mode edge loops and crawl ivy seamlessly across multi-object scenes using Blender 5.3's mathutils.bvhtree." />
+  <link rel="canonical" href="https://polyforgeworks.github.io/guides/blender-5-3-procedural-hanging-vines-archviz-guide.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Procedural Architectural Foliage in Blender 5.3: Edge-Loop Hanging Vine Curtains & Multi-Mesh BVH Surface Crawling" />
+  <meta property="og:description" content="How to drape realistic hanging vine curtains along architectural balconies from Edit-Mode edge loops and crawl ivy seamlessly across multi-object scenes using Blender 5.3's mathutils.bvhtree." />
+  <meta property="og:image" content="https://polyforgeworks.github.io/assets/verdant_wisteria.jpg" />
+  <meta property="og:url" content="https://polyforgeworks.github.io/guides/blender-5-3-procedural-hanging-vines-archviz-guide.html" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Procedural Architectural Foliage in Blender 5.3: Edge-Loop Hanging Vine Curtains & Multi-Mesh BVH Surface Crawling", "description": "How to drape realistic hanging vine curtains along architectural balconies from Edit-Mode edge loops and crawl ivy seamlessly across multi-object scenes using Blender 5.3's mathutils.bvhtree.", "image": "https://polyforgeworks.github.io/assets/verdant_wisteria.jpg", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "author": {"@type": "Organization", "name": "PolyForgeWorks", "url": "https://polyforgeworks.github.io"}, "publisher": {"@type": "Organization", "name": "PolyForgeWorks", "url": "https://polyforgeworks.github.io"}, "mainEntityOfPage": "https://polyforgeworks.github.io/guides/blender-5-3-procedural-hanging-vines-archviz-guide.html", "proficiencyLevel": "Intermediate", "dependencies": "Blender 4.2 - 5.3+"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I keep procedural ivy from clipping through nearby walls in Blender?", "acceptedAnswer": {"@type": "Answer", "text": "Build a single combined mathutils.bvhtree.BVHTree from the evaluated world-space geometry of all surrounding architectural meshes, then run find_nearest() at each growth step to keep vines hugging surfaces without intersecting."}}, {"@type": "Question", "name": "Does Blender 5.3 still include the old IvyGen add-on by default?", "acceptedAnswer": {"@type": "Answer", "text": "Legacy bundled add-ons were moved out of Blender's default install starting in Blender 4.2's Extensions platform, and IvyGen only crawls a single target mesh without Edit-Mode edge-loop hanging curtains or live wind sway."}}, {"@type": "Question", "name": "Are procedural hanging vine curtains compatible with both EEVEE Next and Cycles?", "acceptedAnswer": {"@type": "Answer", "text": "Yes—curves converted or instanced with lightweight leaf cards render fast in both Blender 5.3 EEVEE Next and Cycles with full translucent leaf shading."}}]}</script>
+  <style>
+:root {
+  --bg: #080c12;
+  --surface: #0f1520;
+  --surface-2: #151e2d;
+  --border: rgba(148, 163, 184, 0.16);
+  --border-hi: rgba(148, 163, 184, 0.34);
+  --text: #eef2f7;
+  --muted: #9aa7ba;
+  --green: #34da92;
+  --gold: #ecc052;
+  --cyan: #4ac6f6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header {
+  position: sticky; top: 0; z-index: 40;
+  backdrop-filter: blur(14px);
+  background: rgba(8, 12, 18, 0.84);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner {
+  max-width: 1020px; margin: 0 auto; padding: 14px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--text); font-size: 1.04rem; }
+.brand:hover { text-decoration: none; }
+.brand-dot { width: 11px; height: 11px; border-radius: 3px; background: linear-gradient(135deg, var(--green), var(--cyan)); }
+.nav-links { display: flex; gap: 20px; font-size: 0.9rem; color: var(--muted); }
+.nav-links a { color: var(--muted); }
+.nav-links a:hover { color: var(--text); text-decoration: none; }
+
+main { max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+.breadcrumb { font-size: 0.84rem; color: var(--muted); margin-bottom: 18px; }
+.breadcrumb a { color: var(--muted); }
+.kicker {
+  display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+}
+h1 { font-size: clamp(1.85rem, 3.8vw, 2.65rem); line-height: 1.18; letter-spacing: -0.025em; margin-bottom: 16px; }
+.meta-row { font-size: 0.86rem; color: var(--muted); margin-bottom: 28px; display: flex; flex-wrap: wrap; gap: 16px; }
+.hero-img {
+  width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px;
+  border: 1px solid var(--border); margin-bottom: 32px; display: block;
+}
+.tldr {
+  background: var(--surface); border-left: 3px solid var(--gold);
+  border-radius: 0 12px 12px 0; padding: 18px 22px; margin-bottom: 32px;
+}
+.tldr strong { color: var(--gold); }
+h2 { font-size: 1.48rem; letter-spacing: -0.02em; margin: 40px 0 14px; padding-top: 8px; border-top: 1px solid var(--border); }
+h3 { font-size: 1.12rem; margin: 24px 0 10px; color: #ffffff; }
+p { margin-bottom: 16px; color: #d5deea; }
+ul, ol { margin: 0 0 18px 22px; color: #d5deea; }
+li { margin-bottom: 8px; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em; background: var(--surface-2); padding: 2px 6px; border-radius: 5px; color: #f6d580;
+}
+pre {
+  background: #0b1018; border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 18px; overflow-x: auto; margin: 16px 0 22px; font-size: 0.86rem; line-height: 1.55;
+}
+pre code { background: none; padding: 0; color: #dbe7f5; }
+table { width: 100%; border-collapse: collapse; margin: 18px 0 26px; font-size: 0.9rem; }
+th, td { border: 1px solid var(--border); padding: 10px 13px; text-align: left; }
+th { background: var(--surface-2); color: #ffffff; font-weight: 700; }
+td { color: #d5deea; }
+.compare-strip {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0 26px;
+}
+.compare-strip figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.compare-strip img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+.compare-strip figcaption { font-size: 0.82rem; color: var(--muted); padding: 10px 12px; }
+.tool-callout {
+  background: linear-gradient(180deg, var(--surface), #0b111b);
+  border: 1px solid var(--border-hi); border-radius: 14px; padding: 22px 24px; margin: 34px 0;
+}
+.tool-callout h3 { margin-top: 0; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.btn {
+  display: inline-flex; align-items: center; padding: 10px 18px; border-radius: 8px;
+  font-weight: 700; font-size: 0.9rem; text-decoration: none !important;
+}
+.btn-free { background: var(--green); color: #091016 !important; }
+.btn-pro { background: var(--gold); color: #091016 !important; }
+.btn-ghost { background: var(--surface-2); color: var(--text) !important; border: 1px solid var(--border-hi); }
+.faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+.faq-item h3 { margin: 0 0 6px; font-size: 1.02rem; }
+.faq-item p { margin: 0; font-size: 0.94rem; }
+.guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px; margin-top: 28px; }
+.guide-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+  display: flex; flex-direction: column; transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.guide-card:hover { border-color: var(--gold); transform: translateY(-2px); text-decoration: none; }
+.guide-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+.guide-card-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.guide-card-body h3 { margin: 0; font-size: 1.12rem; color: #fff; }
+.guide-card-body p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+footer {
+  border-top: 1px solid var(--border); padding: 28px 24px; color: var(--muted); font-size: 0.86rem;
+}
+.foot-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+@media (max-width: 680px) { .compare-strip { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="../"><span class="brand-dot"></span>PolyForgeWorks</a>
+      <nav class="nav-links">
+        <a href="../#flagships">6 Flagships</a>
+        <a href="../#scenes">Free .blend Scene</a>
+        <a href="./" style="color:#fff;font-weight:700;">Field Guides</a>
+        <a href="../blender-5-3-checker/">5.3 API Checker</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="breadcrumb"><a href="../">PolyForgeWorks</a> / <a href="./">Blender 5.3 Field Guides</a></div>
+    <span class="kicker">BLENDER 5.3 · SOLARPUNK & ARCHVIZ FOLIAGE</span>
+    <h1>Procedural Architectural Foliage in Blender 5.3: Edge-Loop Hanging Vine Curtains & Multi-Mesh BVH Surface Crawling</h1>
+    <div class="meta-row">
+      <span>By PolyForgeWorks Technical Team</span>
+      <span>•</span>
+      <span>Updated 2027-01-02</span>
+      <span>•</span>
+      <span>Tested on Blender 4.2 LTS – 5.3.0</span>
+      <span>•</span>
+      <span>5 min read</span>
+    </div>
+
+    <img class="hero-img" src="../assets/verdant_wisteria.jpg" alt="Solarpunk Eco-Brutalist Sunlit Atrium draped with 97 cascading wisteria and golden pothos vine curtains using Verdant v2.0 in Blender 5.3" />
+
+    <div class="tldr"><strong>Summary:</strong> Hand-placing dozens of hanging vines along an architectural mezzanine is tedious and usually clips straight through concrete columns. Resampling selected Edit-Mode edge loops as spawn anchors and stepping vines through a combined multi-object BVHTree creates 100+ natural gravity-draped tendrils in one click.</div>
+
+    
+<h2>1. Why Single-Object Ivy Generators Break on Real Architecture</h2>
+<p>Real architectural and Solarpunk environments are never a single merged mesh. A balcony planter, concrete railing, fluted vault column, and floor slab are separate objects (often organized into collections). Classic single-target ivy tools hit three immediate walls:</p>
+<ol>
+  <li><strong>Vines Float or Clip Between Adjacent Objects:</strong> A raycast against only the active object ignores the neighboring pillar 10cm away, so tendrils pass straight through walls.</li>
+  <li><strong>No Edge-Loop Spawning:</strong> Placing 80–120 hanging tendrils along two 15-meter balconies one click at a time takes forever and looks artificially uniform.</li>
+  <li><strong>Broken Scale Calibration:</strong> A leaf size tuned for a 0.4m tabletop vase becomes invisible dust on a 14-meter cathedral nave—or giant umbrellas on a small prop.</li>
+</ol>
+
+<div class="compare-strip">
+  <figure>
+    <img src="../assets/verdant_before.jpg" alt="Bare monolithic concrete Eco-Brutalist Atrium before adding procedural hanging vines" loading="lazy" />
+    <figcaption>Before: Bare Eco-Brutalist concrete mezzanine balconies (0 botanical meshes).</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/verdant_wisteria.jpg" alt="Atrium transformed in 1 click with cascading Golden Pothos and Solarpunk Wisteria curtains" loading="lazy" />
+    <figcaption>After: Select the two balcony edge loops &rarr; 1-click cascading Golden Pothos &amp; Solarpunk Wisteria blossom curtains.</figcaption>
+  </figure>
+</div>
+
+<h2>2. Edge-Loop Resampling + Gravity-Drape Curve Math</h2>
+<p>In Blender 5.3 Python, turning any Edit-Mode balcony edge selection into a lush organic vine curtain takes a clean 3-stage algorithm:</p>
+<ol>
+  <li><strong>Extract World-Space Selected Edges:</strong> Read selected edges via <code>bmesh.from_edit_mesh(obj.data)</code> (or <code>obj.data.edges</code> in Object Mode), transform endpoints by <code>obj.matrix_world</code>, and resample points along each edge at your desired <code>curtain_spacing</code> (with ±25% random jitter so stems never look like a barcode).</li>
+  <li><strong>Combined Multi-Object <code>BVHTree</code>:</strong> Gather all visible selected or collection mesh objects, merge their world-space evaluated triangles into one <code>mathutils.bvhtree.BVHTree.FromPolygons(verts, polys)</code>. Now every vine step checks <code>bvh.find_nearest(pos)</code> across the entire architectural structure simultaneously!</li>
+  <li><strong>Gravity + Organic Sway Integration:</strong> Step each hanging tendril downward (<code>dir = (0, 0, -1)</code> + low-frequency curl noise). Whenever <code>find_nearest</code> detects a wall or column within stem radius, push the point smoothly out along the surface normal so tendrils cascade organically around moldings without ever intersecting concrete.</li>
+</ol>
+<p><strong>Blender 5.3 Geometry Nodes API tip:</strong> If you scatter leaves via Geometry Nodes, remember that Blender 5.0+ updated <code>GeometryNodeResampleCurve.mode</code> and modifier socket access patterns—always use our free <a href="../blender-5-3-checker/">Blender 5.3 API Migration Checker</a> to validate cross-version compatibility.</p>
+
+<h2>3. Auto-Fit Target Scale (Prop vs. Architectural Calibration)</h2>
+<p>Instead of forcing artists to guess leaf scale numbers, measure the target mesh's world bounding-box diagonal <code>D</code>:</p>
+<ul>
+  <li><strong>Prop scale (<code>D &lt; 1.5m</code>):</strong> Fine <code>2–4 cm</code> micro-leaves and thin <code>4 mm</code> stems (ideal for vases, books, desk lamps).</li>
+  <li><strong>Standard scale (<code>1.5m – 6.0m</code>):</strong> Classic <code>6–10 cm</code> climbing English ivy &amp; pothos leaves.</li>
+  <li><strong>Architectural scale (<code>D &gt; 6.0m</code>):</strong> Bold <code>12–18 cm</code> hanging curtain foliage visible across wide atrium cameras.</li>
+</ul>
+
+<div class="tool-callout">
+  <h3>Drape 100+ Hanging Vines in 1 Click (Free Lite + Pro)</h3>
+  <p><strong>Verdant v2.0</strong> brings 1-Click Edit-Mode <strong>Edge-Loop Vine Curtains</strong>, Multi-Object <code>BVHTree</code> crawling, Auto-Fit Target Scale, and a live 3D GPU hover reticle (<code>Shift+Click</code> hanging drops, <code>Wheel</code> scale) right into Blender 4.2–5.3+. Test it right now on our free <strong>Solarpunk Eco-Brutalist Atrium</strong> demo scene! <strong>Verdant Pro</strong> unlocks 10 live species (including Solarpunk Wisteria Curtain, Golden Pothos, Autumn Crimson Ivy &amp; Bioluminescent Vines + live Wind Sway) plus all 3 original 2027 Studio Hero <code>.blend</code> scenes free.</p>
+  <div class="btn-row">
+    <a class="btn btn-free" href="https://github.com/PolyForgeWorks/Verdant-Lite/releases" target="_blank" rel="noopener">Download Verdant Lite (Free GPL-3.0)</a>
+    <a class="btn btn-pro" href="https://polyforgeworks.gumroad.com/l/verdant-pro/VERDANT25" target="_blank" rel="noopener">Verdant Pro v2.0 — $14.25 (25% OFF)</a>
+    <a class="btn btn-ghost" href="https://github.com/PolyForgeWorks/Free-Blender-5-Studio-Scene/releases/latest" target="_blank" rel="noopener">Download Free Atrium Scene ($0)</a>
+  </div>
+</div>
+
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item"><h3>How do I keep procedural ivy from clipping through nearby walls in Blender?</h3><p>Build a single combined mathutils.bvhtree.BVHTree from the evaluated world-space geometry of all surrounding architectural meshes, then run find_nearest() at each growth step to keep vines hugging surfaces without intersecting.</p></div>
+<div class="faq-item"><h3>Does Blender 5.3 still include the old IvyGen add-on by default?</h3><p>Legacy bundled add-ons were moved out of Blender's default install starting in Blender 4.2's Extensions platform, and IvyGen only crawls a single target mesh without Edit-Mode edge-loop hanging curtains or live wind sway.</p></div>
+<div class="faq-item"><h3>Are procedural hanging vine curtains compatible with both EEVEE Next and Cycles?</h3><p>Yes—curves converted or instanced with lightweight leaf cards render fast in both Blender 5.3 EEVEE Next and Cycles with full translucent leaf shading.</p></div>
+
+    <h2>More Blender 5.3 Field Guides</h2>
+    <ul><li><a href="blender-5-3-agx-false-color-lut-guide.html">AgX False Color, Highlight Zebras & .cube LUTs in Blender 5.3</a></li>
+<li><a href="blender-5-3-eevee-next-anime-cel-glass-emissive-guide.html">EEVEE Next Anime Cel Shading: Fixing Black Glass & Emissives</a></li>
+<li><a href="blender-5-3-bevel-edge-wear-eevee-cycles-guide.html">Bevel-Aware Edge Wear in Blender 5.3 (EEVEE Next & Cycles)</a></li></ul>
+  </main>
+
+  <footer>
+    <div class="foot-inner">
+      <div>&copy; 2026–2027 PolyForgeWorks · Native Blender 4.2–5.3+ Extensions &amp; Technical Notes</div>
+      <div><a href="../">Home</a> · <a href="./">All Guides</a> · <a href="https://github.com/PolyForgeWorks">GitHub</a> · <a href="https://polyforgeworks.gumroad.com">Gumroad</a></div>
+    </div>
+  </footer>
+</body>
+</html>
