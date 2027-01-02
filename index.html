@@ -8,6 +8,8 @@
   <meta property="og:title" content="PolyForgeWorks — Native Blender 4.2 – 5.3+ Extensions" />
   <meta property="og:description" content="Interactive showcase of all 6 PolyForgeWorks v2.0 Flagships: ToonForge, Patina, Verdant, DecalForge, GoboCraft, and CineLook 5. Free GPL-3.0 Lite editions available." />
   <meta property="og:image" content="https://polyforgeworks.github.io/assets/patina_after_orbital.jpg" />
+  <link rel="canonical" href="https://polyforgeworks.github.io/" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"PolyForgeWorks","url":"https://polyforgeworks.github.io/","sameAs":["https://github.com/PolyForgeWorks","https://polyforgeworks.gumroad.com","https://polyforgeworks.itch.io","https://www.youtube.com/@PolyForgeWorks"],"description":"Native procedural extensions (Free GPL-3.0 Lite & Pro) and 100% procedural studio .blend demo scenes for Blender 4.2 - 5.3+ (EEVEE Next & Cycles)."}</script>
   <style>
     :root {
       --bg: #080c12;
@@ -526,11 +528,10 @@
         <span>PolyForgeWorks</span>
       </a>
       <nav class="nav-links">
-        <a href="#patina">Patina v2.0</a>
-        <a href="#verdant">Verdant v2.0</a>
-        <a href="#toonforge">ToonForge v2.0</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#devtools">Free Dev Tools</a>
+        <a href="#flagships">6 Flagships</a>
+        <a href="#scenes">Free .blend</a>
+        <a href="guides/">Field Guides</a>
+        <a href="#devtools">5.3 Dev Tools</a>
         <a class="nav-cta" href="https://github.com/PolyForgeWorks" target="_blank" rel="noopener">GitHub (GPL-3.0)</a>
       </nav>
     </div>
@@ -551,20 +552,40 @@
       <a class="qbtn" href="#decalforge">DecalForge v2.0 (Curved Decals)</a>
       <a class="qbtn" href="#gobocraft">GoboCraft v2.0 (Color Gobos &amp; Aim Rig)</a>
       <a class="qbtn" href="#cinelook">CineLook 5 v2.0 (Grading &amp; False Color)</a>
-      <a class="qbtn" href="#gallery" style="border-color: rgba(250,204,21,0.45); color:#fde68a;">Blender 5.3 Art Gallery</a>
+      <a class="qbtn" href="#scenes" style="border-color: rgba(52,245,130,0.45); color:#86efac;">Free 2027 .blend Scene</a>
+      <a class="qbtn" href="guides/" style="border-color: rgba(250,204,21,0.45); color:#fde68a;">Blender 5.3 Field Guides &rarr;</a>
       <a class="qbtn" href="blender-5-3-checker/" style="border-color: rgba(56,189,248,0.45); color:#7dd3fc;">5.3 API Checker &rarr;</a>
-      <a class="qbtn" href="manifest-builder/" style="border-color: rgba(52,245,130,0.45); color:#86efac;">Manifest &amp; ZIP Validator &rarr;</a>
     </div>
 
     <div class="metrics-bar">
       <div class="metric"><strong>6 Flagships v2.0</strong><span>All 12 Lite + Pro Live</span></div>
-      <div class="metric"><strong>Blender 4.2 – 5.3+</strong><span>Updated for 5.3 GN API</span></div>
-      <div class="metric"><strong>100% Procedural</strong><span>Zero Heavy Texture Packs</span></div>
+      <div class="metric"><strong>3 Original .blends</strong><span>Free Demo + Pro Bonus</span></div>
+      <div class="metric"><strong>4 Field Guides</strong><span>Real Blender 5.3 Notes</span></div>
       <div class="metric"><strong>GPL-3.0 Open</strong><span>Free Lite on GitHub</span></div>
+    </div>
+
+    <!-- Interactive 30-Second Workflow Matcher -->
+    <div id="workflowMatcher" style="margin-top:28px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 22px; text-align:left;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+        <div>
+          <span style="font-size:0.76rem; font-weight:700; letter-spacing:0.08em; color:var(--gold); text-transform:uppercase;">30-Second Workflow Matcher</span>
+          <h2 style="font-size:1.18rem; margin:2px 0 0;">What are you building in Blender 5.3?</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;" id="wmButtons">
+          <button class="stab active" data-wm="cinema">Cinematography &amp; LookDev</button>
+          <button class="stab" data-wm="anime">Anime &amp; Cozy NPR Rooms</button>
+          <button class="stab" data-wm="archviz">Solarpunk &amp; ArchViz</button>
+          <button class="stab" data-wm="scifi">Hard-Surface Sci-Fi</button>
+        </div>
+      </div>
+      <div id="wmResult" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; background:rgba(8,12,18,0.65); border:1px solid var(--border); border-radius:12px; padding:14px 18px;">
+        <div id="wmText" style="font-size:0.92rem; color:#d5deea; max-width:660px;"></div>
+        <div id="wmActions" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+      </div>
     </div>
   </section>
 
-  <main class="container">
+  <main id="flagships" class="container">
     <!-- 1. PATINA -->
     <article id="patina" class="flagship-card">
       <div class="media-col">
@@ -912,6 +933,54 @@
       </div>
     </section>
 
+    <!-- Blender 5.3 Technical Field Guides (SEO & Engineering Notes) -->
+    <section id="guides" style="margin-bottom:44px;">
+      <div class="section-head">
+        <div>
+          <div class="badge-row">
+            <span class="tag tag-new">TECHNICAL FIELD GUIDES</span>
+            <span class="tag tag-ver">BLENDER 4.2 – 5.3+ ENGINEERING NOTES</span>
+          </div>
+          <h2>Deep-Dive Blender 5.3 Guides &amp; Node Recipes</h2>
+          <p>Zero fluff — exact AgX linear exposure stops, EEVEE Next <code>BLENDED</code> cel-glass fixes, 2-ring bevel curvature math, and multi-mesh BVH foliage scripts. <a href="guides/" style="color:var(--cyan);font-weight:600;">Browse all guides &rarr;</a></p>
+        </div>
+      </div>
+      <div class="tools-grid">
+        <a class="tool-card" href="guides/blender-5-3-agx-false-color-lut-guide.html">
+          <div>
+            <div class="badge-row"><span class="tag tag-ver">COMPOSITOR &amp; AGX</span></div>
+            <h3>AgX False Color EV Stops, Highlight Zebras &amp; .cube 3D LUTs</h3>
+            <p>Exact log2 linear luminance bands for 18% middle grey (0.18), skin tones (+1 EV), 45&deg; clipping zebras, and exporting 33&sup3; <code>.cube</code> LUTs from Blender 5.3.</p>
+          </div>
+          <span style="color:var(--gold); font-weight:700; font-size:0.9rem;">Read Guide &rarr;</span>
+        </a>
+        <a class="tool-card" href="guides/blender-5-3-eevee-next-anime-cel-glass-emissive-guide.html">
+          <div>
+            <div class="badge-row"><span class="tag tag-free">EEVEE NEXT NPR</span></div>
+            <h3>Anime &amp; Ghibli Cel Shading: Fixing Black Glass &amp; Emissives</h3>
+            <p>Why standard Shader-to-RGB breaks full rooms in EEVEE Next — plus <code>surface_render_method = "BLENDED"</code> cel-glass, hybrid Add-Shader emissives, and light-hue cel cores.</p>
+          </div>
+          <span style="color:var(--gold); font-weight:700; font-size:0.9rem;">Read Guide &rarr;</span>
+        </a>
+        <a class="tool-card" href="guides/blender-5-3-bevel-edge-wear-eevee-cycles-guide.html">
+          <div>
+            <div class="badge-row"><span class="tag tag-ver">HARD-SURFACE PBR</span></div>
+            <h3>Why Pointiness Fails on Beveled Meshes (2-Ring Edge Wear)</h3>
+            <p>Multi-scale 1-ring + 2-ring bevel-strip curvature baking, <code>Only Local = False</code> inter-part AO contact grime, and 3-layer paint-chip primer rims for EEVEE Next &amp; Cycles.</p>
+          </div>
+          <span style="color:var(--gold); font-weight:700; font-size:0.9rem;">Read Guide &rarr;</span>
+        </a>
+        <a class="tool-card" href="guides/blender-5-3-procedural-hanging-vines-archviz-guide.html">
+          <div>
+            <div class="badge-row"><span class="tag tag-free">SOLARPUNK &amp; ARCHVIZ</span></div>
+            <h3>Edge-Loop Hanging Vine Curtains &amp; Multi-Mesh BVH Crawling</h3>
+            <p>Resampling Edit-Mode balcony edges into 100+ gravity-draped tendrils and preventing wall clipping using a combined world-space <code>mathutils.bvhtree</code>.</p>
+          </div>
+          <span style="color:var(--gold); font-weight:700; font-size:0.9rem;">Read Guide &rarr;</span>
+        </a>
+      </div>
+    </section>
+
     <!-- Free Open Local Developer Tools -->
     <section id="devtools">
       <div class="section-head">
@@ -977,6 +1046,8 @@
     <div class="foot-inner">
       <div>&copy; 2026–2027 PolyForgeWorks. Free Lite extensions licensed under GPL-3.0-or-later.</div>
       <div class="foot-links">
+        <a href="guides/">Field Guides</a>
+        <a href="llms.txt">llms.txt</a>
         <a href="https://github.com/PolyForgeWorks" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.youtube.com/@PolyForgeWorks" target="_blank" rel="noopener">YouTube</a>
         <a href="https://polyforgeworks.gumroad.com" target="_blank" rel="noopener">Gumroad</a>
@@ -1036,6 +1107,53 @@
         });
       });
     });
+    // 30-Second Interactive Workflow Matcher
+    const WM_DATA = {
+      cinema: {
+        text: '<strong>Best Stack:</strong> <strong>CineLook 5 v2.0</strong> (Kodak 2383, AgX False Color &amp; .cube LUTs) + <strong>GoboCraft v2.0</strong> (full-color stained glass &amp; animated light gobos). Test free on our Solarpunk Atrium .blend scene.',
+        freeUrl: 'https://github.com/PolyForgeWorks/CineLook-5-Lite/releases',
+        freeLbl: 'Free CineLook 5 Lite',
+        guideUrl: 'guides/blender-5-3-agx-false-color-lut-guide.html',
+        guideLbl: 'Read AgX Guide',
+      },
+      anime: {
+        text: '<strong>Best Stack:</strong> <strong>ToonForge v2.0</strong> (Shinkai, Lo-Fi &amp; Ghibli NPR with smooth cel-glass &amp; emissive protection) + <strong>CineLook 5 v2.0</strong> (16mm Halation). Pro unlocks our Cozy Retro Studio .blend free.',
+        freeUrl: 'https://github.com/PolyForgeWorks/ToonForge-Lite/releases',
+        freeLbl: 'Free ToonForge Lite',
+        guideUrl: 'guides/blender-5-3-eevee-next-anime-cel-glass-emissive-guide.html',
+        guideLbl: 'Read Cel-Glass Guide',
+      },
+      archviz: {
+        text: '<strong>Best Stack:</strong> <strong>Verdant v2.0</strong> (1-click edge-loop vine curtains &amp; Wisteria) + <strong>GoboCraft v2.0</strong> (dappled leaves &amp; stained glass). Download the free Solarpunk Atrium .blend to try both live.',
+        freeUrl: 'https://github.com/PolyForgeWorks/Verdant-Lite/releases',
+        freeLbl: 'Free Verdant Lite',
+        guideUrl: 'guides/blender-5-3-procedural-hanging-vines-archviz-guide.html',
+        guideLbl: 'Read Foliage Guide',
+      },
+      scifi: {
+        text: '<strong>Best Stack:</strong> <strong>Patina v2.0</strong> (bevel-aware edge wear, primer chips &amp; 4K PBR baker) + <strong>DecalForge v2.0</strong> (live GPU curved decals &amp; X-symmetry). Pro unlocks our MK-IV Recon Drone .blend free.',
+        freeUrl: 'https://github.com/PolyForgeWorks/Patina-Lite/releases',
+        freeLbl: 'Free Patina Lite',
+        guideUrl: 'guides/blender-5-3-bevel-edge-wear-eevee-cycles-guide.html',
+        guideLbl: 'Read Edge-Wear Guide',
+      },
+    };
+    function setWM(key) {
+      const d = WM_DATA[key];
+      if (!d) return;
+      document.getElementById('wmText').innerHTML = d.text;
+      document.getElementById('wmActions').innerHTML =
+        `<a class="btn btn-free" style="padding:8px 14px;font-size:0.86rem;" href="${d.freeUrl}" target="_blank" rel="noopener">${d.freeLbl}</a>` +
+        `<a class="btn btn-ghost" style="padding:8px 14px;font-size:0.86rem;" href="${d.guideUrl}">${d.guideLbl} &rarr;</a>`;
+    }
+    document.querySelectorAll('#wmButtons [data-wm]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#wmButtons [data-wm]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        setWM(btn.dataset.wm);
+      });
+    });
+    setWM('cinema');
   </script>
 </body>
 </html>
