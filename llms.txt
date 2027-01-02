@@ -9,7 +9,10 @@ Storefront (itch.io): https://polyforgeworks.itch.io
 YouTube: https://www.youtube.com/@PolyForgeWorks
 Contact: codesummer369@gmail.com
 
-## Flagship Blender 4.2–5.3+ Extensions (All Unified at v2.0.0)
+## Flagship Blender 4.2–5.3+ Extensions (7 Live Suites)
+- **AtmosCraft v1.0** (1-Click Real-Time Weather, Wet Puddles & Animated Rain Ripples, Snow, Embers & Volumetric God-Rays): Non-destructive reflective wet puddles with 4D Voronoi expanding ripples, zero-bake infinite looping 3D Geometry Nodes particles with 1.85m camera-lens safe cull radius, scene-bounded volumetric god-rays & ground fog (EEVEE Next & Cycles), 8 presets (Rainstorm, God-Rays & Dust, Ground Mist, Neon Downpour, Arctic Blizzard, Rising Embers, Fireflies, Sandstorm).
+  - Free Lite (GPL-3.0): https://github.com/PolyForgeWorks/AtmosCraft-Lite/releases
+  - Pro Edition: https://polyforgeworks.gumroad.com/l/atmoscraft-pro
 - **CineLook 5 v2.0** (Real-Time Viewport Compositor Film Grading): 10 film stocks (Kodak 2383, 16mm Golden Halation, Anamorphic Sci-Fi, Cyberpunk Neon, Silver Noir), calibrated 10-band AgX False Color Exposure Meter (+ Viewport EV Legend HUD), 45-degree Highlight Zebras & Shadow Crush, Real-Time Before/After Split-Screen Wipe, Per-Camera Auto-Switching, 1-click 33³ `.cube` 3D LUT export.
   - Free Lite (GPL-3.0): https://github.com/PolyForgeWorks/CineLook-5-Lite/releases
   - Pro Edition: https://polyforgeworks.gumroad.com/l/rhbkbk
