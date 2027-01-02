@@ -546,6 +546,7 @@
     </p>
 
     <div class="quick-nav">
+      <a class="qbtn" href="#atmoscraft" style="border-color: rgba(56,189,248,0.55); color:#7dd3fc;">NEW · AtmosCraft v1.0 (Weather &amp; God-Rays)</a>
       <a class="qbtn" href="#patina">Patina v2.0 (Bevel Wear &amp; AO Grime)</a>
       <a class="qbtn" href="#verdant">Verdant v2.0 (Edge Curtains &amp; Ivy)</a>
       <a class="qbtn" href="#toonforge">ToonForge v2.0 (Shinkai NPR &amp; Cel-Glass)</a>
@@ -558,7 +559,7 @@
     </div>
 
     <div class="metrics-bar">
-      <div class="metric"><strong>6 Flagships v2.0</strong><span>All 12 Lite + Pro Live</span></div>
+      <div class="metric"><strong>7 Flagships Live</strong><span>14 Lite + Pro Suites</span></div>
       <div class="metric"><strong>3 Original .blends</strong><span>Free Demo + Pro Bonus</span></div>
       <div class="metric"><strong>4 Field Guides</strong><span>Real Blender 5.3 Notes</span></div>
       <div class="metric"><strong>GPL-3.0 Open</strong><span>Free Lite on GitHub</span></div>
@@ -586,6 +587,52 @@
   </section>
 
   <main id="flagships" class="container">
+    <!-- 0. ATMOSCRAFT (NEW FLAGSHIP #7) -->
+    <article id="atmoscraft" class="flagship-card">
+      <div class="media-col">
+        <div class="compare-wrap" data-compare>
+          <img class="compare-before" src="assets/atmos_before.jpg" alt="Dry Solarpunk Atrium scene before AtmosCraft" />
+          <img class="compare-after" src="assets/atmos_rain.jpg" alt="Neon Downpour rain streaks, reflective wet puddles and volumetric haze with AtmosCraft" />
+          <div class="compare-divider"></div>
+          <div class="compare-handle">&lt;&gt;</div>
+          <span class="compare-label left">DRY SCENE</span>
+          <span class="compare-label right" data-after-label>NEON DOWNPOUR (PRO)</span>
+          <span class="drag-hint">Drag slider</span>
+        </div>
+        <div class="style-tabs" data-tabs>
+          <button class="stab active" data-img="assets/atmos_rain.jpg" data-label="NEON DOWNPOUR (PRO)">Neon Downpour (Pro)</button>
+          <button class="stab" data-img="assets/atmos_godrays.jpg" data-label="GOD-RAYS &amp; DUST (FREE LITE)">God-Rays &amp; Dust (Free)</button>
+          <button class="stab" data-img="assets/atmos_embers.jpg" data-label="RISING EMBERS (PRO)">Rising Embers (Pro)</button>
+        </div>
+      </div>
+      <div class="info-col">
+        <div class="badge-row">
+          <span class="tag tag-new">NEW FLAGSHIP #7</span>
+          <span class="tag tag-ver">v1.0.0 • Weather &amp; Atmosphere</span>
+          <span class="tag tag-free">EEVEE Next &amp; Cycles</span>
+        </div>
+        <h2>AtmosCraft v1.0 — Real-Time Rain, Wet Puddles &amp; God-Rays</h2>
+        <p class="lead">
+          Drop instant cinematic atmosphere into any Blender 4.2–5.3+ scene: non-destructive reflective puddles with live expanding rain ripples, zero-bake looping 3D precipitation with camera-lens safe culling, and bounded Tyndall god-rays.
+        </p>
+        <ul class="feat-list">
+          <li><strong>Free Lite v1.0:</strong> 3 complete presets (<strong>Rainstorm &amp; Puddle Ripples</strong>, <strong>Cathedral God-Rays &amp; Dust Motes</strong>, <strong>Low Ground Mist</strong>) + non-destructive Wet Puddles &amp; animated ripples + 1-click Clean Remove.</li>
+          <li><strong>Pro v1.0 (8 Studio Presets):</strong> Adds <strong>Neon Cyberpunk Downpour</strong>, <strong>Arctic Blizzard Snowfall</strong>, <strong>Rising Embers &amp; Ash Haze</strong>, <strong>Twilight Fireflies</strong> &amp; <strong>Desert Sandstorm</strong> — plus all <strong>3 original 2027 Studio Master .blend scenes FREE</strong>.</li>
+          <li><strong>Production-Safe Architecture:</strong> Built-in <code>1.85m</code> camera-lens cull radius, Smart Glass/Emissive material protection, and scene-bounded volume domain that never extinguishes sunlight.</li>
+        </ul>
+        <div class="cta-group">
+          <a class="btn btn-free" href="https://github.com/PolyForgeWorks/AtmosCraft-Lite/releases" target="_blank" rel="noopener">Download Free Lite v1.0</a>
+          <a class="btn btn-pro" href="https://polyforgeworks.gumroad.com/l/atmoscraft-pro/LITE2PRO25" target="_blank" rel="noopener">AtmosCraft Pro v1.0 — $14.25 (25% OFF)</a>
+        </div>
+        <div class="mirror-links">
+          Also on:
+          <a href="https://polyforgeworks.itch.io/atmoscraft-lite" target="_blank" rel="noopener">itch.io Free</a> •
+          <a href="https://polyforgeworks.gumroad.com/l/atmoscraft-lite" target="_blank" rel="noopener">Gumroad Free</a> •
+          <a href="https://github.com/PolyForgeWorks/AtmosCraft-Lite" target="_blank" rel="noopener">GitHub Source</a>
+        </div>
+      </div>
+    </article>
+
     <!-- 1. PATINA -->
     <article id="patina" class="flagship-card">
       <div class="media-col">
@@ -1018,15 +1065,15 @@
       <div>
         <div class="badge-row">
           <span class="tag tag-free">STUDIO ROADMAP</span>
-          <span class="tag tag-ver">6 / 20 Flagship Suites Live</span>
+          <span class="tag tag-ver">7 / 20 Flagship Suites Live</span>
         </div>
         <h2 style="font-size:1.55rem; margin-bottom:8px;">Building a Focused 20-Suite Native Blender Toolkit</h2>
         <p style="color:var(--muted); font-size:0.94rem;">
           Every suite is developed as a paired Free Open-Source Lite + Pro extension, tested natively on Blender 5.3, and continuously updated based on artist feedback.
         </p>
-        <div class="progress-track"><div class="progress-fill"></div></div>
+        <div class="progress-track"><div class="progress-fill" style="width:35%;"></div></div>
         <div style="font-size:0.82rem; color:var(--muted);">
-          All 6 Flagships Live at v2.0.0: Patina • Verdant • ToonForge • DecalForge • GoboCraft • CineLook 5
+          7 Flagships Live: AtmosCraft v1.0 • Patina v2.0 • Verdant v2.0 • ToonForge v2.0 • DecalForge v2.0 • GoboCraft v2.0 • CineLook 5 v2.0
         </div>
       </div>
       <div style="background: rgba(8,12,18,0.65); border: 1px solid var(--border); border-radius: 16px; padding: 22px;">
