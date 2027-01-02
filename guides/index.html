@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blender 5.3 Technical Field Guides | PolyForgeWorks</title>
+  <meta name="description" content="Practical, zero-fluff engineering notes for Blender 4.2–5.3+ artists and technical directors: AgX False Color & .cube LUTs, EEVEE Next anime cel-glass, bevel-aware edge wear, and procedural hanging vines." />
+  <link rel="canonical" href="https://polyforgeworks.github.io/guides/" />
+  <style>
+:root {
+  --bg: #080c12;
+  --surface: #0f1520;
+  --surface-2: #151e2d;
+  --border: rgba(148, 163, 184, 0.16);
+  --border-hi: rgba(148, 163, 184, 0.34);
+  --text: #eef2f7;
+  --muted: #9aa7ba;
+  --green: #34da92;
+  --gold: #ecc052;
+  --cyan: #4ac6f6;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header {
+  position: sticky; top: 0; z-index: 40;
+  backdrop-filter: blur(14px);
+  background: rgba(8, 12, 18, 0.84);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner {
+  max-width: 1020px; margin: 0 auto; padding: 14px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--text); font-size: 1.04rem; }
+.brand:hover { text-decoration: none; }
+.brand-dot { width: 11px; height: 11px; border-radius: 3px; background: linear-gradient(135deg, var(--green), var(--cyan)); }
+.nav-links { display: flex; gap: 20px; font-size: 0.9rem; color: var(--muted); }
+.nav-links a { color: var(--muted); }
+.nav-links a:hover { color: var(--text); text-decoration: none; }
+
+main { max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+.breadcrumb { font-size: 0.84rem; color: var(--muted); margin-bottom: 18px; }
+.breadcrumb a { color: var(--muted); }
+.kicker {
+  display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+}
+h1 { font-size: clamp(1.85rem, 3.8vw, 2.65rem); line-height: 1.18; letter-spacing: -0.025em; margin-bottom: 16px; }
+.meta-row { font-size: 0.86rem; color: var(--muted); margin-bottom: 28px; display: flex; flex-wrap: wrap; gap: 16px; }
+.hero-img {
+  width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px;
+  border: 1px solid var(--border); margin-bottom: 32px; display: block;
+}
+.tldr {
+  background: var(--surface); border-left: 3px solid var(--gold);
+  border-radius: 0 12px 12px 0; padding: 18px 22px; margin-bottom: 32px;
+}
+.tldr strong { color: var(--gold); }
+h2 { font-size: 1.48rem; letter-spacing: -0.02em; margin: 40px 0 14px; padding-top: 8px; border-top: 1px solid var(--border); }
+h3 { font-size: 1.12rem; margin: 24px 0 10px; color: #ffffff; }
+p { margin-bottom: 16px; color: #d5deea; }
+ul, ol { margin: 0 0 18px 22px; color: #d5deea; }
+li { margin-bottom: 8px; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em; background: var(--surface-2); padding: 2px 6px; border-radius: 5px; color: #f6d580;
+}
+pre {
+  background: #0b1018; border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 18px; overflow-x: auto; margin: 16px 0 22px; font-size: 0.86rem; line-height: 1.55;
+}
+pre code { background: none; padding: 0; color: #dbe7f5; }
+table { width: 100%; border-collapse: collapse; margin: 18px 0 26px; font-size: 0.9rem; }
+th, td { border: 1px solid var(--border); padding: 10px 13px; text-align: left; }
+th { background: var(--surface-2); color: #ffffff; font-weight: 700; }
+td { color: #d5deea; }
+.compare-strip {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0 26px;
+}
+.compare-strip figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.compare-strip img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+.compare-strip figcaption { font-size: 0.82rem; color: var(--muted); padding: 10px 12px; }
+.tool-callout {
+  background: linear-gradient(180deg, var(--surface), #0b111b);
+  border: 1px solid var(--border-hi); border-radius: 14px; padding: 22px 24px; margin: 34px 0;
+}
+.tool-callout h3 { margin-top: 0; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.btn {
+  display: inline-flex; align-items: center; padding: 10px 18px; border-radius: 8px;
+  font-weight: 700; font-size: 0.9rem; text-decoration: none !important;
+}
+.btn-free { background: var(--green); color: #091016 !important; }
+.btn-pro { background: var(--gold); color: #091016 !important; }
+.btn-ghost { background: var(--surface-2); color: var(--text) !important; border: 1px solid var(--border-hi); }
+.faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+.faq-item h3 { margin: 0 0 6px; font-size: 1.02rem; }
+.faq-item p { margin: 0; font-size: 0.94rem; }
+.guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px; margin-top: 28px; }
+.guide-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+  display: flex; flex-direction: column; transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.guide-card:hover { border-color: var(--gold); transform: translateY(-2px); text-decoration: none; }
+.guide-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+.guide-card-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.guide-card-body h3 { margin: 0; font-size: 1.12rem; color: #fff; }
+.guide-card-body p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+footer {
+  border-top: 1px solid var(--border); padding: 28px 24px; color: var(--muted); font-size: 0.86rem;
+}
+.foot-inner { max-width: 1020px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+@media (max-width: 680px) { .compare-strip { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="../"><span class="brand-dot"></span>PolyForgeWorks</a>
+      <nav class="nav-links">
+        <a href="../#flagships">6 Flagships</a>
+        <a href="../#scenes">Free .blend Scene</a>
+        <a href="./" style="color:#fff;font-weight:700;">Field Guides</a>
+        <a href="../blender-5-3-checker/">5.3 API Checker</a>
+      </nav>
+    </div>
+  </header>
+  <main style="max-width:1020px;">
+    <span class="kicker">POLYFORGEWORKS ENGINEERING NOTES</span>
+    <h1>Blender 5.3 Technical Field Guides</h1>
+    <p style="max-width:740px;">Real-world shader math, EEVEE Next workarounds, and Blender 5.3 Python API techniques distilled from building our 6 native flagship extensions and 2027 procedural studio scenes.</p>
+    <div class="guide-grid">
+      
+        <a class="guide-card" href="blender-5-3-agx-false-color-lut-guide.html">
+          <img src="../assets/cine_kodak.jpg" alt="Real-time Kodak 2383 cinema grade inside Blender 5.3 GPU Viewport Compositor on the Solarpunk Atrium scene" loading="lazy" />
+          <div class="guide-card-body">
+            <span class="kicker" style="margin-bottom:2px;">BLENDER 5.3 · COMPOSITOR & COLOR MANAGEMENT</span>
+            <h3>AgX False Color, Highlight Zebras & .cube LUTs in Blender 5.3</h3>
+            <p>Practical technical guide to calibrating AgX False Color exposure stops, building 45-degree highlight clipping zebras, and exporting 33x33x33 .cube 3D LUTs directly from Blender 5.3's real-time GPU Viewport Compositor.</p>
+          </div>
+        </a>
+        <a class="guide-card" href="blender-5-3-eevee-next-anime-cel-glass-emissive-guide.html">
+          <img src="../assets/toon_lofi.jpg" alt="Cozy Rainy-Night Retro Studio rendered with ToonForge v2.0 Lo-Fi Cozy Night in Blender 5.3 EEVEE Next with crystal-clear cel glass and glowing CRT screen" loading="lazy" />
+          <div class="guide-card-body">
+            <span class="kicker" style="margin-bottom:2px;">BLENDER 5.3 · EEVEE NEXT NPR & ANIME SHADING</span>
+            <h3>EEVEE Next Anime Cel Shading: Fixing Black Glass & Emissives</h3>
+            <p>Why standard Blender toon shader scripts break glass windows, CRT screens, and lamps in EEVEE Next — and the exact Blender 5.3 node solutions (BLENDED cel-glass, hybrid Add-Shader emissives, and light-hue cel ramps).</p>
+          </div>
+        </a>
+        <a class="guide-card" href="blender-5-3-bevel-edge-wear-eevee-cycles-guide.html">
+          <img src="../assets/patina_after_orbital.jpg" alt="MK-IV Orbital Recon Drone weathered with bevel-aware edge wear and primer chips in Patina v2.0 while optical glass lens stays clean" loading="lazy" />
+          <div class="guide-card-body">
+            <span class="kicker" style="margin-bottom:2px;">BLENDER 5.3 · HARD-SURFACE PROCEDURAL WEATHERING</span>
+            <h3>Bevel-Aware Edge Wear in Blender 5.3 (EEVEE Next & Cycles)</h3>
+            <p>Why Geometry -> Pointiness fails on multi-segment beveled sci-fi meshes and disappears in EEVEE Next, plus the Multi-Scale 1-Ring + 2-Ring Bevel-Strip Curvature & AO Contact Grime solution.</p>
+          </div>
+        </a>
+        <a class="guide-card" href="blender-5-3-procedural-hanging-vines-archviz-guide.html">
+          <img src="../assets/verdant_wisteria.jpg" alt="Solarpunk Eco-Brutalist Sunlit Atrium draped with 97 cascading wisteria and golden pothos vine curtains using Verdant v2.0 in Blender 5.3" loading="lazy" />
+          <div class="guide-card-body">
+            <span class="kicker" style="margin-bottom:2px;">BLENDER 5.3 · SOLARPUNK & ARCHVIZ FOLIAGE</span>
+            <h3>Procedural Hanging Vine Curtains & Multi-Mesh Crawling in Blender 5.3</h3>
+            <p>How to drape realistic hanging vine curtains along architectural balconies from Edit-Mode edge loops and crawl ivy seamlessly across multi-object scenes using Blender 5.3's mathutils.bvhtree.</p>
+          </div>
+        </a>
+    </div>
+  </main>
+  <footer>
+    <div class="foot-inner">
+      <div>&copy; 2026–2027 PolyForgeWorks</div>
+      <div><a href="../">Home</a> · <a href="../llms.txt">llms.txt</a> · <a href="https://github.com/PolyForgeWorks">GitHub</a></div>
+    </div>
+  </footer>
+</body>
+</html>
