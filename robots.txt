@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# LLM & AI Search Discovery
+# See https://polyforgeworks.github.io/llms.txt
+Sitemap: https://polyforgeworks.github.io/sitemap.xml
