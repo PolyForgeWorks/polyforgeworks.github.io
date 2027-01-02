@@ -1,0 +1,43 @@
+# PolyForgeWorks
+
+> Independent Blender 4.2–5.3+ extension studio building lightweight, native procedural tools for EEVEE Next and Cycles (Free Open-Source GPL-3.0 Lite editions + Pro studio upgrades + 100% procedural demo .blend scenes).
+
+Website: https://polyforgeworks.github.io
+GitHub Organization: https://github.com/PolyForgeWorks
+Storefront (Gumroad): https://polyforgeworks.gumroad.com
+Storefront (itch.io): https://polyforgeworks.itch.io
+YouTube: https://www.youtube.com/@PolyForgeWorks
+Contact: codesummer369@gmail.com
+
+## Flagship Blender 4.2–5.3+ Extensions (All Unified at v2.0.0)
+- **CineLook 5 v2.0** (Real-Time Viewport Compositor Film Grading): 10 film stocks (Kodak 2383, 16mm Golden Halation, Anamorphic Sci-Fi, Cyberpunk Neon, Silver Noir), calibrated 10-band AgX False Color Exposure Meter (+ Viewport EV Legend HUD), 45-degree Highlight Zebras & Shadow Crush, Real-Time Before/After Split-Screen Wipe, Per-Camera Auto-Switching, 1-click 33³ `.cube` 3D LUT export.
+  - Free Lite (GPL-3.0): https://github.com/PolyForgeWorks/CineLook-5-Lite/releases
+  - Pro Edition: https://polyforgeworks.gumroad.com/l/rhbkbk
+- **ToonForge v2.0** (1-Click Anime & Ghibli NPR Shader for EEVEE Next): Light-Hue Preserving Cel Core, Smart Emissive Protection (keeps CRT screens & lamps glowing), Smooth BLENDED Anime Cel-Glass Auto-Converter, 10 studio styles (Shinkai Golden Cinema, Lo-Fi Cozy Night, Ghibli Painterly, Spider-Verse Comic, 90s Retro OVA, Watercolor Wash), 1-Click Face Shadow Normal Fix (VRoid/MMD), 1-Click Revert Scene.
+  - Free Lite (GPL-3.0): https://github.com/PolyForgeWorks/ToonForge-Lite/releases
+  - Pro Edition: https://polyforgeworks.gumroad.com/l/toonforge-pro
+- **Patina v2.0** (Bevel-Aware Hard-Surface Weathering for EEVEE Next & Cycles): Multi-Scale 1-Ring + 2-Ring Bevel-Strip Curvature Solver, Live Cycles Bevel-Normal + Inter-Part AO Contact Grime (`Only Local = False`), 3-Layer Paint-Chip Primer Undercoat Rim, Directional Surface Micro-Scratches, Smart Glass/Lens/Emissive Protection, 10 presets (Orbital Re-Entry Ceramic, Battle-Worn Steel, Heavy Rust, Arctic Frost, Brutalist Rain & Moss), 1-Click 4K PBR Map Baker.
+  - Free Lite (GPL-3.0): https://github.com/PolyForgeWorks/Patina-Lite/releases
+  - Pro Edition: https://polyforgeworks.gumroad.com/l/patina-pro
+- **Verdant v2.0** (3D Surface-Crawling Ivy & Edge-Loop Hanging Vine Curtains): 1-Click Edit-Mode Edge-Loop Vine Curtains (drapes 90+ gravity tendrils along balconies/beams), Multi-Object & Collection-Wide BVHTree Crawling, Auto-Fit Target Scale (Prop/Standard/Architectural), Live 3D GPU Hover Reticle, 10 species (Golden Pothos, Solarpunk Wisteria Curtain, English Ivy, Autumn Crimson Ivy, Bioluminescent Alien Vines) + live Wind Sway.
+  - Free Lite (GPL-3.0): https://github.com/PolyForgeWorks/Verdant-Lite/releases
+  - Pro Edition: https://polyforgeworks.gumroad.com/l/verdant-pro
+- **DecalForge v2.0** (Live GPU Curved-Surface Hard-Surface Decal Stamper): Interactive 3D hover reticle with Wheel scale, Q/E rotate & live X/Y/Z symmetry stamping on curved meshes, 1-Click Edge-Loop Rivet Array, Auto-Match Host Material, Custom PNG Stencil Import with paint-chip wear, 24 hard-surface presets (Torx Bolt, TIG Weld Seam, Vent Slots, Emissive Chevrons).
+  - Free Lite (GPL-3.0): https://github.com/PolyForgeWorks/DecalForge-Lite/releases
+  - Pro Edition: https://polyforgeworks.gumroad.com/l/decalforge-pro
+- **GoboCraft v2.0** (Multi-Rig Animated & Full-Color Light Gobos for EEVEE Next & Cycles): Unlimited multi-rig light projectors, 3D Aim-Target Empty (`Track To`), physical Kelvin temperature (1800K–10000K), Full-Color Cathedral Stained Glass & Optical Prism Rainbow projections, Custom PNG/Logo & Looping MP4 Video gobo projection, 1-Click Volumetric God-Rays Box.
+  - Free Lite (GPL-3.0): https://github.com/PolyForgeWorks/GoboCraft-Lite/releases
+  - Pro Edition: https://polyforgeworks.gumroad.com/l/gobocraft-pro
+
+## Free 2027 Original Procedural Studio Scenes (Royalty-Free)
+- **Solarpunk Eco-Brutalist Sunlit Atrium (.blend, Free $0)**: https://github.com/PolyForgeWorks/Free-Blender-5-Studio-Scene/releases/latest | https://polyforgeworks.gumroad.com/l/free-blender-studio-scene
+- **Full 2027 Studio Hero Scene Pack (3 Master .blend Scenes — Atrium + Cozy Rainy-Night Retro Studio + MK-IV Orbital Recon Drone)**: Included FREE with every PolyForgeWorks Pro extension.
+
+## Technical Field Guides & Free Developer Tools
+- [Guides Hub](https://polyforgeworks.github.io/guides/)
+- [Blender 5.3 Viewport Color Grading: AgX False Color EV Stops, Highlight Zebras & .cube 3D LUT Export](https://polyforgeworks.github.io/guides/blender-5-3-agx-false-color-lut-guide.html)
+- [Blender 5.3 EEVEE Next Anime & Ghibli Cel Shading: Fixing Black Glass Windows, Emissive Glows & Face Shadows](https://polyforgeworks.github.io/guides/blender-5-3-eevee-next-anime-cel-glass-emissive-guide.html)
+- [Why Blender's Pointiness Node Fails on Beveled Hard-Surface Meshes (EEVEE Next & Cycles Edge Wear)](https://polyforgeworks.github.io/guides/blender-5-3-bevel-edge-wear-eevee-cycles-guide.html)
+- [Procedural Architectural Foliage in Blender 5.3: Edge-Loop Hanging Vine Curtains & Multi-Mesh BVH Crawling](https://polyforgeworks.github.io/guides/blender-5-3-procedural-hanging-vines-archviz-guide.html)
+- [Free Blender 4.2 -> 5.3+ Python API Migration Checker (Offline Browser Tool)](https://polyforgeworks.github.io/blender-5-3-checker/)
+- [Free Blender Extension Manifest Builder & .ZIP Validator (Offline Browser Tool)](https://polyforgeworks.github.io/manifest-builder/)
